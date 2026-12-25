@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>ETFs Mama</title>
+<meta name="claude:search" content="Einfaches Gesprächswerkzeug auf Deutsch mit freiem Betrag und fünf Fragen zum Risikoprofil, um ein Gefühl für das Risiko einer Geldanlage zu bekommen. Das Geld liegt als Stapel aus Geldbündeln da. Bausteine (ETFs) lassen sich an- und abwählen, ein Regler führt Jahr für Jahr durch die Zukunft, mit Krisen und ausgelosten Verläufen, eine Zeitreise spielt die Jahre 2008 bis 2025 nach. Am Ende stehen eine Mischung und ein Einkaufszettel mit ISIN und Kosten. Risikotest, Depot-Simulator, Anlageberatung zum Ausprobieren.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+/* Lachs als Grund, ein Bild (Geldbündel), große Schrift. Weinrot = Aktien und Verlust, Petrol = ruhig und Gewinn. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff7f4,#2b211d);--ink:light-dark(#1a1817,#f8ece7);--mut:light-dark(#55473f,#cfbdb5);--line:light-dark(#dfb9ae,#5f4c44);
+--eq:light-dark(#a3123f,#e0567f);--ku:light-dark(#007f96,#1fa7b5);--ge:light-dark(#b57200,#c98d1c);--il:light-dark(#5a4bc4,#9887ef);--la:light-dark(#0a8a5a,#3f9b5e);--go:light-dark(#6b5210,#e3c766);
+--all:light-dark(#6d574d,#b8a196);--tint:light-dark(#fff7f4,#ffffff);
+--plus:light-dark(#00636d,#74d3dc);--minus:light-dark(#990f3d,#ff9ab8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.15;text-wrap:balance}
+h2{font-size:24px}h3{font-size:20px}a{color:inherit}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--plus);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body data-step="fragen">
+
+<style>
+header{padding-block:16px 0}
+h1{font-size:clamp(26px,4.4vw,42px)}
+body:not([data-step=fragen]) h1{font-size:clamp(18px,3.2vw,32px)}
+#nav{display:flex;gap:3px;margin-top:10px}
+#nav a{flex:1 1 auto;padding-inline:1px;min-height:46px;display:grid;place-items:center;text-decoration:none;font-size:clamp(13.5px,2.2vw,18px);border-bottom:4px solid var(--line);color:var(--mut)}
+#nav a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
+</style>
+<header class="wrap">
+<h1>Wie viel Risiko passt zu mir?</h1>
+<nav id="nav" aria-label="Schritte"><a href="#fragen">Fragen</a><a href="#mischung">Mischung</a><a href="#zukunft">Zukunft</a><a href="#ergebnis">Ergebnis</a></nav>
+</header>
+
+<style>
+main{display:block}
+.stage{padding-block:12px 14px}
+.lbl{font-size:17px;color:var(--mut)}
+.sum{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:48px}
+#big{font-size:40px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.chip{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:6px;color:var(--bg);background:var(--plus)}.chip.neg{background:var(--minus);color:var(--bg)}
+#piles{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.pile{text-align:center}
+.st{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:2px;margin-inline:auto}
+.tab{height:4px;border-radius:2px;background:var(--ink);margin-top:3px}
+.nm{font-size:15px;line-height:1.2;margin-top:6px;hyphens:manual}.am{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.b{position:relative;flex:none;width:var(--w);height:var(--h)}
+.b u,.b s{position:absolute;inset:0;border-radius:2px;background:linear-gradient(90deg,#0000 36%,#ffffffb8 36% 64%,#0000 64%),var(--c);box-shadow:inset 0 calc(var(--h)*-.17) 0 #0003}
+.b u{clip-path:inset(0 var(--f) 0 0)}
+.b.pl u{background:linear-gradient(90deg,#0000 36%,#ffffffb8 36% 64%,#0000 64%),color-mix(in srgb,var(--c) 48%,var(--tint))}
+.b.gh::before{content:"";position:absolute;inset:0;border:1.5px dashed var(--c);border-radius:2px}
+.b.in u{animation:pop .3s var(--d) both ease-out}
+.b s{animation:fly .8s var(--d) both ease-in}
+@keyframes pop{from{transform:translateY(-22px);opacity:0}}
+@keyframes fly{30%{transform:translate(0,-6px)}to{transform:translate(26px,-60px) rotate(24deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.b s{display:none}}
+.leg{font-size:15px;line-height:1.35;color:var(--mut);text-align:center;margin-top:6px}
+[data-view=mix] .leg,[data-view=trip] .leg,[data-view=zukunft] .leg{min-height:2.7em}.leg.say{color:var(--ink);font-weight:600}
+.two{display:none;grid-template-columns:1fr 1fr;gap:8px}[data-view=mix] .two{display:grid}
+.two a{display:block;padding:7px 12px;border-radius:8px;background:var(--card);text-decoration:none}.two span{display:block;font-size:15px;line-height:1.25}.two b{font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:899px){[data-view=mix] .lbl,[data-view=mix] .sum{display:none}}
+@media (max-width:899px) and (min-height:620px){.stage{margin-inline:-16px;padding-inline:16px}[data-view=mix] .stage,[data-view=crash] .stage,[data-view=trip] .stage,[data-view=zukunft] .stage{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding-block:8px 6px}}
+</style>
+<main class="wrap">
+<section class="stage" aria-label="Das Geld, gestapelt in Bündeln">
+<p class="lbl" id="lbl">Das Geld heute</p>
+<p class="sum"><b id="big"></b><span id="dif" class="chip" hidden></span></p>
+<div class="two"><a href="#crash"><span>Im Börsencrash</span><b id="bx-c" class="neg"></b></a><a href="#normal"><span id="bx-t"></span><b id="bx-f" class="pos"></b></a></div>
+<div id="piles" role="img"></div>
+<p class="leg" id="leg"></p>
+</section>
+
+<style>
+.panel{background:var(--card);margin-inline:-16px;padding:20px 16px 24px}
+.step{display:grid;gap:14px}
+.ans{display:grid;gap:10px}.ans.two{grid-template-columns:1fr 1fr}
+.ans button,.btn{min-height:54px;padding:10px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--card);text-align:left;font-weight:600;line-height:1.25}
+.ans button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.btn{text-align:center;text-decoration:none;display:grid;place-items:center}.btn.go{background:var(--ink);color:var(--card)}.btn.alt{background:var(--plus);border-color:var(--plus);color:var(--card)}.ans .btn{text-align:center}
+.fb{padding:10px 14px;border-radius:8px;background:var(--bg)}.fb:empty{display:none}
+.hint{color:var(--mut);font-size:17px;margin-top:-8px}
+button,a,summary,label,input{touch-action:manipulation;-webkit-tap-highlight-color:#0000}button:active,.btn:active,#nav a:active,summary:active{opacity:.6}
+.ft{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:8px}.ft .go:first-child{grid-column:1/-1}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--plus);list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"+";width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;line-height:1;color:var(--card);background:var(--plus)}details[open]>summary::before{content:"–"}
+.eu{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:8px;background:var(--card);padding:0 16px;font-size:32px;font-weight:800}.eu input{width:100%;min-height:68px;border:0;background:none;outline:0;font-variant-numeric:tabular-nums}.eu:focus-within{outline:3px solid var(--plus);outline-offset:2px}
+body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block;max-width:660px;padding-top:16px}
+</style>
+<section class="panel">
+<style>
+.prog{display:flex;gap:6px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--plus)}
+.sofar{border-top:1.5px solid var(--line)}.sofar button{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;min-height:52px;padding:6px 0;border:0;border-bottom:1.5px solid var(--line);background:none;font-size:17px;line-height:1.3}.sofar b{display:block}.sofar em{font-style:normal;color:var(--plus);font-weight:600}
+</style>
+<div class="step" id="s-gate" hidden><h2>Erst fünf kurze Fragen</h2><p>Aus den Antworten entsteht die passende Mischung. Vorher schlägt das Werkzeug nichts vor.</p><a class="btn go" href="#fragen">Zu den Fragen</a><h3 id="g-h">Oder selbst ausprobieren</h3><div class="seg" id="g-l" data-lv role="group" aria-label="Mischung wählen"></div></div>
+<form class="step" id="s-betrag" hidden novalidate><h2><label for="total">Um wie viel Geld geht es?</label></h2><p class="hint">Voreingestellt sind 50.000 €. Der Betrag lässt sich frei ändern.</p>
+<div class="eu"><input id="total" inputmode="numeric" autocomplete="off" aria-describedby="t-err"><span aria-hidden="true">€</span></div><p class="fb" id="t-err" aria-live="polite"></p><button type="submit" class="btn go">Weiter</button></form>
+<div class="step" id="s-fragen">
+<div class="prog" id="prog" aria-hidden="true"></div>
+<h2 id="q-h"></h2><p class="hint" id="q-t"></p>
+<div class="ans" id="q-a" role="group" aria-labelledby="q-h"></div>
+<div class="sofar" id="q-l"></div>
+</div>
+
+<style>
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#yrs{grid-template-columns:repeat(5,1fr)}.seg button{min-height:62px;padding:6px 4px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:800;font-size:17px;line-height:1.2}.seg button span{display:block;font-weight:400;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.neg{color:var(--minus)}.pos{color:var(--plus)}
+.pot{border-top:1.5px solid var(--line);padding-block:12px 4px}
+.hit{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;cursor:pointer}
+.hit input{grid-row:1/5;width:30px;height:30px;margin:0;accent-color:var(--c);align-self:center;cursor:pointer}
+.hit b{font-size:19px;line-height:1.25}.hit .a{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hit span{grid-column:2/4;font-size:17px;line-height:1.35}.hit .ko{font-weight:600}
+.pot.off b,.pot.off .a,.pot.off .ty{color:var(--mut);font-weight:400}
+.pot details{margin-left:48px}.fd b{max-width:210px;font-weight:600;font-size:16px;justify-self:end;overflow-wrap:anywhere}.fd .ln{font-size:16px;grid-template-columns:auto minmax(0,1fr)}.buy .fd{grid-column:1/-1}.buy .fd b{font-size:16px}.buy .fd span{grid-column:auto;font-size:16px}.tip{grid-column:1/-1;font-size:16px;line-height:1.4;padding:10px 12px;margin-block:8px;border-radius:8px;background:var(--bg)}.fd summary{font-weight:400;font-size:16px}.pot summary{font-weight:400;font-size:16px}.pot details p{font-size:17px;margin-bottom:10px}
+.tot{border-top:3px solid var(--ink);padding-top:10px}.tot b{font-size:20px}
+</style>
+<div class="step" id="s-mischung" hidden>
+<h2>Wie soll das Geld aufgeteilt sein?</h2>
+<div class="seg" data-lv role="group" aria-label="Mischung wählen"></div>
+<h3>Bausteine an- und abwählen</h3>
+<p class="hint">Jeder Baustein ist ein ETF, also ein Korb mit vielen Wertpapieren. Abgewähltes Geld wandert zu den anderen.</p>
+<div id="pots"></div>
+<button type="button" class="btn" id="more" aria-expanded="false"></button>
+<p class="tot"><b id="kost"></b><br>Sie werden automatisch abgezogen. Es kommt keine Rechnung.</p>
+</div>
+
+<style>
+.card{border:2px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;margin-top:8px}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3;color:var(--mut)}
+.now{min-height:104px}
+.sub{display:grid;gap:8px;padding:12px;margin-inline:-4px;border-radius:10px;background:var(--bg)}.sub .seg button{min-height:52px;font-size:16px}.cap{font-size:16px;line-height:1.25}
+/* Der Weg: eine Linie durch die Jahre. Fläche über dem Startbetrag = Gewinn, darunter = Verlust */
+.way{position:relative;overflow:hidden}#way{cursor:pointer}
+.way svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.way path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.way .z{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}.way .r{stroke:var(--mut);stroke-width:2;opacity:.75}.way .o{stroke:var(--mut);stroke-width:1.5;opacity:.45}
+.way .bd{fill:var(--plus);opacity:.32;stroke:none}.way text{font-size:14px;fill:var(--mut)}
+.way .l{stroke:var(--ink);stroke-width:3.5}.way .g{fill:var(--plus);opacity:.3}.way .v{fill:var(--minus);opacity:.5}.way .k{fill:var(--minus)}
+.way .cur{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);opacity:.45}
+.way .pt{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--ink);border:4px solid var(--card)}
+#yr{-webkit-appearance:none;appearance:none;display:block;width:100%;height:46px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+#yr::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}#yr::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+#yr::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-14px;border-radius:50%;background:var(--ink);border:5px solid var(--card);box-shadow:0 0 0 2px var(--ink)}
+#yr::-moz-range-thumb{box-sizing:border-box;width:36px;height:36px;border-radius:50%;background:var(--ink);border:5px solid var(--card);box-shadow:0 0 0 2px var(--ink)}
+.say{display:grid;gap:8px}
+/* 100 mögliche Zukünfte */
+.hun{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.dots{display:grid;grid-template-columns:repeat(10,12px);gap:4px}
+.d0,.d1,.d2{width:12px;height:12px;border-radius:50%}.d0{background:var(--plus)}.d1{background:linear-gradient(90deg,var(--minus) 50%,var(--plus) 50%)}.d2{background:var(--minus)}
+.dots .on{outline:3px solid var(--ink);outline-offset:1px}
+.hun ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:17px;line-height:1.25}.hun li{display:grid;grid-template-columns:14px 1fr;gap:9px;align-items:baseline}.hun li b{font-size:20px;font-variant-numeric:tabular-nums}
+.vg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px;text-align:center;border-top:1.5px solid var(--line);padding-block:8px}.vg span{grid-column:1/-1;font-size:16px;color:var(--mut)}.vg b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:6px;padding-block:2px}.vg b.me{background:var(--bg)}
+.ln{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding-block:7px;border-top:1.5px solid var(--line);font-size:17px}.ln b{text-align:right;font-variant-numeric:tabular-nums}
+.ck{display:grid;grid-template-columns:40px 1fr;align-items:center;min-height:48px;cursor:pointer}.ck input{width:30px;height:30px;margin:0;accent-color:var(--plus)}
+</style>
+<div class="step" id="s-zukunft" hidden>
+<div class="step" id="zu">
+<h2>Was könnte daraus werden?</h2>
+<div class="seg" id="yrs" role="group" aria-label="Zeitraum"><button type="button" data-v="5">5<span>Jahre</span></button><button type="button" data-v="10">10<span>Jahre</span></button><button type="button" data-v="15">15<span>Jahre</span></button><button type="button" data-v="20">20<span>Jahre</span></button><button type="button" data-v="25">25<span>Jahre</span></button></div>
+<div class="seg" id="story" role="group" aria-label="Wie laufen die Jahre?"><button type="button" data-v="normal">Normal<span>Durchschnitt</span></button><button type="button" data-v="krise">Krise<span>ausprobieren</span></button><button type="button" data-v="zufall">Zufall<span>auslosen</span></button></div>
+<div class="sub" id="k-opt"><div class="seg" id="kr" role="group" aria-label="Krise wählen"><button type="button" data-v="crash">Aktien-<br>crash</button><button type="button" data-v="infl">Inflations-<br>schock</button><button type="button" data-v="rez">Rezession</button></div>
+<p class="cap" id="w-l">Wann kommt sie?</p><div class="seg" id="wann" role="group" aria-labelledby="w-l"><button type="button" data-v="0">Am Anfang</button><button type="button" data-v="1">In der Mitte</button><button type="button" data-v="2">Am Ende</button></div></div>
+<div><div class="way" id="way"></div><input type="range" id="yr" min="0" step="1" aria-label="Jahr im Bild"><p class="ends"><span>heute</span><span>gestrichelt: Startbetrag</span><span id="e-t"></span></p><p class="cap" id="tip" style="margin-top:8px">Den Regler schieben, um Jahr für Jahr zu sehen.</p></div>
+<button type="button" class="btn alt" id="lot">Noch eine Zukunft auslosen</button>
+<div class="say" id="z-t" aria-live="polite"></div>
+<div class="step" id="k-ask">
+<h3 id="q3">Könnte ich damit ruhig schlafen?</h3>
+<div class="ans" role="group" aria-labelledby="q3"><button type="button" id="c-no">Nein, das ist zu viel</button><button type="button" id="c-yes">Ja, das halte ich aus</button><button type="button" id="c-more">Ich könnte mehr aushalten</button></div>
+<p class="fb" id="c-fb" aria-live="polite"></p>
+</div>
+<details id="k-det"><summary>Mehr zu dieser Krise</summary><p id="c-h" style="margin-bottom:10px"></p><div id="k-l"></div></details>
+<h3>Wie oft geht es gut?</h3>
+<p>Jeder Punkt ist eine mögliche Zukunft. Krisen sind eingerechnet.</p>
+<div class="hun"><div class="dots" id="dots" aria-hidden="true"></div><ul id="d-l"></ul></div>
+<p class="hint" id="d-n" style="margin-top:0"></p>
+<label class="ck"><input type="checkbox" id="infl"><span>Preissteigerung abziehen (gut 2 % im Jahr)</span></label>
+<div class="card"><h3>Zeitreise: So war es wirklich</h3><p>Das Geld wird Anfang 2008 angelegt, kurz vor der Finanzkrise. Dann läuft Jahr für Jahr ab, was wirklich passiert ist.</p><button type="button" class="btn alt" id="t-go">Zeitreise starten</button></div>
+<h3>Die Mischungen im Vergleich</h3>
+<div class="seg" data-lv role="group" aria-label="Mischung wählen"></div>
+<div id="z-v"></div>
+<details><summary>Zahlen für Fortgeschrittene</summary><div id="z-d"></div></details>
+</div>
+<div class="step" id="cr-trip" hidden>
+<div aria-live="polite" class="now"><p id="t-t"></p><p id="t-d" style="font-weight:800"></p></div>
+<div class="ans two" id="t-ctl"><button type="button" class="btn go" id="t-next">Ein Jahr weiter</button><button type="button" class="btn" id="t-play">Durchlaufen lassen</button></div>
+<div class="step" id="t-ask"><h3>Was hätte ich jetzt gemacht?</h3><div class="ans two"><button type="button" class="btn" id="t-keep">Alles behalten</button><button type="button" class="btn" id="t-sell">Aktien verkaufen</button></div></div>
+<div><div class="way" id="t-way"></div><p class="ends"><span>2008</span><span>gestrichelt: Startbetrag</span><span>2025</span></p></div>
+<p class="fb" id="t-end" aria-live="polite"></p>
+<div class="ans two"><button type="button" class="btn" id="t-again">Noch einmal</button><button type="button" class="btn" id="t-back">Zurück zur Zukunft</button></div>
+</div>
+</div>
+
+<style>
+.chk{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding-block:10px;border-top:1.5px solid var(--line)}
+.chk>i{font-style:normal;font-weight:800;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--card);background:var(--plus)}.chk.w>i{background:var(--minus)}.chk.o>i{background:var(--mut)}
+.chk .btn{grid-column:2;min-height:46px;padding:6px 14px;justify-self:start;margin-top:4px}
+.buy{border-top:1.5px solid var(--line);padding-block:12px;display:grid;grid-template-columns:1fr auto;gap:0 12px}
+.buy b{font-size:19px}.buy .a{font-weight:800;font-size:19px;white-space:nowrap}.buy span{grid-column:1/-1;font-size:17px}.buy code{font:inherit;font-weight:600;user-select:all;white-space:nowrap}.buy .sm{color:var(--mut);font-size:16px}
+details ul{margin:0 0 10px;padding-left:22px}details li{margin-bottom:8px}
+</style>
+<div class="step" id="s-ergebnis" hidden>
+<h2 id="e-h"></h2>
+<p id="e-w"></p>
+<div id="e-chk"></div>
+<h3 id="e-eh"></h3>
+<div id="e-e"></div>
+<h2 style="margin-top:6px">Einkaufszettel</h2>
+<div id="e-buy"></div>
+<p class="tot"><b id="e-sum"></b></p>
+<button type="button" class="btn alt" id="copy">Einkaufszettel kopieren</button>
+<p class="fb" id="copy-fb" aria-live="polite"></p>
+<details><summary>Vor dem Kauf wichtig</summary><ul>
+<li>Das Depot läuft auf den Namen der Person, der das Geld gehört.</li>
+<li>In Scalable genau diese ISIN eingeben und den Betrag kaufen. Fehlt ein ETF dort, erst nachfragen. Für diese Anbieter gibt es ab 250 € keine Ordergebühr (Handelsplatz EIX). Bei Gold können bis zu 1,99 € je Kauf anfallen.</li>
+<li>Einen Freistellungsauftrag stellen. Damit bleiben 1.000 € Erträge im Jahr steuerfrei, bei Ehepaaren 2.000 €.</li>
+<li>Eine Nacht darüber schlafen. Es gibt keinen Zeitdruck.</li>
+<li>Danach reicht ein Blick im Jahr. In einem Crash nichts überstürzen.</li></ul></details>
+<button type="button" class="btn" id="reset">Von vorn beginnen</button>
+</div>
+<div class="ft" id="ft"></div>
+</section>
+</main>
+
+<style>
+footer{padding-block:12px 40px;font-size:16px}footer li,footer p{max-width:75ch}
+@media (min-width:640px){.nm,.am{font-size:17px}#big{font-size:52px}.sum{min-height:62px}}
+@media (min-width:900px){
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start;padding-block:20px}
+.stage{position:sticky;top:12px}#big{font-size:64px}.two b{font-size:30px}.two span{font-size:17px}.two{margin-bottom:8px}.sum{min-height:76px}.nm,.am{font-size:19px}.lbl{font-size:20px}.leg{font-size:17px}
+.panel{margin:0;border-radius:14px;padding:28px}h2{font-size:28px}}
+</style>
+<footer class="wrap">
+<details><summary>So wird gerechnet</summary><ul>
+<li><b>Risikoprofil:</b> Zeit, finanzielle Lage und tragbarer Verlust ergeben je eine Obergrenze: ohne Aktien, 30, 50 oder 70 % Aktien. Die niedrigste zählt. Zeit: unter 5 Jahre keine Aktien, 5 bis 10 Jahre 30 %, 10 bis 15 Jahre 50 %, darüber 70 %. Einkommen: mit Puffer 70 %, knapp 50 %, nicht gedeckt 30 %. Anteil am Geldvermögen: unter der Hälfte 70 %, etwa die Hälfte 50 %, fast alles 30 %. Das sind einfache Regeln, keine amtliche Vorgabe.</li>
+<li><b>Krisen:</b> gesetzte Annahmen für Aktien, Staatsanleihen, Geldmarkt, Inflationsschutz, breite Anleihen, Gold. Aktiencrash: −50, 0, 0, −5, −5, 0 %. Inflationsschock: −25, −5, 0, −10, −15, +5 %. Rezession: −40, +3, 0, 0, +4, +5 %. Zum Vergleich 2008: −39, +6, +4, +4, +6, +9 %. 2022: −13, −4, 0, −10, −14, +7 %. Vor und nach der Krise folgen durchschnittliche Jahre. Eine besonders schnelle Erholung ist nicht eingerechnet, obwohl auf Einbrüche über 40 % früher meist überdurchschnittliche Jahre folgten.</li>
+<li><b>Zeitreise:</b> echte Jahresrenditen 2008 bis 2025. Für Aktien der Index MSCI ACWI in Euro, für alle anderen Bausteine die ETFs selbst, bei den kurzen Staatsanleihen die ausschüttende Variante. Bei den breiten Anleihen bis 2021 der Index Bloomberg Global Aggregate (in Euro abgesichert), danach der ETF. Für Gold der Goldpreis in Euro.</li>
+<li><b>Drei Sichten:</b> „Normal“ ist das Basisszenario, „Krise“ der Stresstest, „Zufall“ die Monte-Carlo-Simulation. Bei einer Einmalanlage ohne Entnahmen ist das Ergebnis am Ende gleich, egal in welchem Jahr die Krise kommt. Nur der Weg dorthin unterscheidet sich.</li>
+<li><b>Zufall und 100 Zukünfte:</b> 10.000 Verläufe, Jahr für Jahr und für alle Bausteine gemeinsam. Krisen sind eingebaut: In jedem Jahr kommt mit 7 % Wahrscheinlichkeit eine der drei, im Schnitt also etwa alle 14 Jahre (Aktiencrash 1,5 %, Rezession 2,5 %, Inflationsschock 3 % im Jahr). Die übrigen Jahre sind so eingestellt, dass Rendite und Schwankung insgesamt zu den Annahmen passen. Aktien und Anleihen laufen leicht gleich (Korrelation 0,1 bis 0,2), Anleihen untereinander stark. Annahmen pro Jahr vor ETF-Kosten: Aktien 6 % mit 15,5 % Schwankung, kurze Staatsanleihen 3,3 %, Geldmarkt 2,6 %, Inflationsschutz 3,9 %, breite Anleihen 4,2 % mit 4,1 % Schwankung (J.P. Morgan: 4,7 %), Gold 3 % mit 15 % Schwankung, unabhängig von den anderen. Die ETF-Kosten sind abgezogen. Preissteigerung 2,2 % im Jahr. Die Zinsen für Geldmarkt und kurze Anleihen dürfen im Schnitt um rund 1 Punkt nach oben oder unten abweichen. Die 6 % sind vorsichtig gewählt: Seit 2001 waren es 6,6 % im Jahr, J.P. Morgan rechnet mit 7 %.</li>
+<li><b>Kein Umschichten:</b> Das Geld bleibt liegen. Der Aktienanteil steigt dadurch auf lange Sicht meist an.</li>
+<li><b>Extreme Jahre:</b> Dank der eingebauten Krisen verlieren Aktien im Modell etwa alle 28 Jahre in einem Jahr mehr als 30 %. Seit 2001 kam das zweimal vor, 2002 und 2008. Ein Modell ohne Krisen hätte solche Jahre fast nie gezeigt. Gemessen wird immer am Jahresende. Dazwischen kann es tiefer gehen.</li>
+<li><b>Grenzen:</b> Ob die angenommenen Renditen eintreten, ist selbst unsicher. Je länger der Zeitraum, desto gröber die Schätzung. Steuern und Handelsspannen fehlen.</li></ul>
+<p>Quellen: <a href="https://curvo.eu/backtest/en/market-index/msci-acwi">Curvo (Aktien seit 2001)</a>, <a href="https://www.msci.com/documents/10199/255599/msci-europe-real-estate-index-eur-net.pdf">MSCI ab 2017</a>, <a href="https://www.cftc.gov/sites/default/files/filings/ptc/17/08/ptc082217iceusdcm005.pdf">MSCI bis 2016</a>, <a href="https://www.fynup.at/f/ie00b14x4q57">kurze Staatsanleihen</a>, <a href="https://www.fynup.at/f/lu0290358497">Geldmarkt</a>, <a href="https://www.fynup.at/f/ie00b0m62x26">Inflationsschutz</a>, <a href="https://www.justetf.com/at/etf-profile.html?isin=IE00BDBRDM35">breite Anleihen</a>, <a href="https://assets.bbhub.io/marketing/sites/6/1_2019-04-01-Factsheet-Global-Aggregate.pdf">Anleihenindex</a>, <a href="https://www.biallo.de/geldanlage/news/boersen-im-sturzflug-wie-lange-dauert-es-bis-ihr-depot-wieder-im-plus-ist/">Börsencrashs seit 1970</a>, <a href="https://de.scalable.capital/tagesgeld">Tagesgeld bei Scalable</a>, <a href="https://www.t-online.de/finanzen/sekt-selters/id_91884394/bounce-back-effekt-so-erstaunlich-reagieren-aktien-nach-tiefen-einbruechen.html">Jahre nach Einbrüchen</a>, <a href="https://www.kettner-edelmetalle.de/wissen/goldpreisentwicklung-pro-jahr-tabelle-seit-1971">Goldpreis</a>, <a href="https://www.kettner-edelmetalle.de/wissen/gold-kaufen-scalable-capital-xetra-gold-steuer">Gold bei Scalable</a>, <a href="https://www.ishares.com/de/privatanleger/de/produkte/253455/ishares-euro-government-bond-13-ucits-etf-acc-fund">iShares</a>, <a href="https://www.institutional-money.com/content/im/pdf/JPMAM_LTCMA_2027_Full_Report.pdf">J.P. Morgan</a>, <a href="https://www.matchmybroker.com/de/scalable-capital-erfahrungen">Scalable-Gebühren</a>. Fondsdaten: <a href="https://www.amundietf.com/amundi/gbr/en/instit/IE0003XJA0J9">Amundi</a>, <a href="https://www.ishares.com/de/privatanleger/de/produkte/251739/ishares-euro-inflation-linked-government-bond-ucits-etf">iShares Inflation</a>, <a href="https://etf.deutsche-am.com/de-de/LU0290358497-eur-overnight-rate-swap-ucits-etf-1c/">Xtrackers Overnight</a>. Stand 25.12.2026.</p></details>
+<p>Eine Rechenhilfe für das Gespräch, keine Anlageberatung. ETFs können an Wert verlieren.</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),NB='\u00a0';
+const eur=x=>Math.round(Math.abs(x)).toLocaleString('de-DE')+NB+'€',sgn=x=>(x>0?'+':x<0?'−':'')+eur(x),pct=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+NB+'%';
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* t = Kosten (TER) in %, r = erwartete Rendite vor Kosten in %, v = Schwankung in % */
+const POT={
+all:{n:'Noch nicht aufgeteilt',s:'Noch nicht aufgeteilt'},
+eq:{n:'Aktien weltweit',s:'Aktien',ty:'Aktien-ETF, schwankt stark',t:.07,r:6,v:15.5,f:'Amundi Prime All Country World UCITS ETF Acc',i:'IE0003XJA0J9',
+ w:'Kleine Anteile an über 3.000 Firmen aus aller Welt. Auf lange Sicht wächst dieser Baustein am stärksten. Er kann aber auch tief fallen.',z:'',fd:[['Nachbildung','physisch, kauft die Aktien direkt'],['Fondsvolumen','rund 9,6 Mrd. €, Dezember 2026'],['Erträge','thesaurierend: Sie bleiben im Fonds und werden wieder angelegt'],['Tiefster Rückgang','−53 % (Index MSCI ACWI, 2007 bis 2009)']],x:[2008,6080]},
+ku:{n:'Staatsanleihen',s:'Anleihen',ty:'Anleihen-ETF, 1 bis 3 Jahre, schwankt wenig',t:.10,r:3.27,v:1.5,f:'iShares € Govt Bond 1-3yr UCITS ETF EUR (Acc)',i:'IE00B3VTMJ91',
+ w:'Geld, das Euro-Staaten für ein bis drei Jahre geliehen wird, zum Beispiel Deutschland, Frankreich und Italien. Dafür gibt es Zinsen.',z:'Steigen die Zinsen um 1 Punkt, sinkt der Wert um knapp 2 %.',fd:[['Nachbildung','physisch, kauft eine Auswahl der Anleihen'],['Fondsvolumen','2,7 Mrd. €, Dezember 2026'],['Erträge','thesaurierend: Sie bleiben im Fonds und werden wieder angelegt'],['Duration','1,75 Jahre'],['Tiefster Rückgang','−6 %']],x:[2022,9570]},
+ge:{n:'Geldmarkt (wie Tagesgeld)',vis:'Der ruhige Teil. Er bringt Zinsen und bleibt in Krisen meist stabil.',tip:'<b>Alternative: Tagesgeld bei Scalable.</b> Ab 1. Januar 2027 gibt es 2,85 % Zinsen, variabel. Bis 100.000 € je Bank greift die Einlagensicherung, wenn das Geld bei Banken liegt und nicht in Geldmarktfonds. Vorher die Bedingungen prüfen. Stand: 25.12.2026.',s:'Geld\u00admarkt',ty:'Geldmarkt-ETF, schwankt kaum',t:.10,r:2.6,v:.6,f:'Xtrackers II EUR Overnight Rate Swap UCITS ETF 1C',i:'LU0290358497',
+ w:'Banken leihen sich über Nacht Geld und zahlen dafür Zinsen. Diesen Zins bildet der ETF ab. Er folgt der Europäischen Zentralbank. So bleibt Geld verfügbar, ohne dass im Crash Aktien verkauft werden müssen. Anders als Tagesgeld hat er keine Einlagensicherung, das Geld ist aber als Sondervermögen vom Anbieter getrennt.',z:'Steigende Zinsen schaden hier nicht, sie bringen sofort mehr Ertrag.',fd:[['Nachbildung','über ein Tauschgeschäft mit einer Bank (Swap)'],['Fondsvolumen','25,4 Mrd. €, November 2026'],['Erträge','thesaurierend: Sie bleiben im Fonds und werden wieder angelegt'],['Duration','praktisch 0'],['Tiefster Rückgang','−3,7 % (Zeit der Minuszinsen)']],x:[2021,9940]},
+il:{n:'Inflationsschutz',s:'Inflations\u00adschutz',ty:'Anleihen-ETF, schwankt mittelstark',t:.09,r:3.9,v:5.9,f:'iShares € Inflation Linked Govt Bond UCITS ETF EUR (Acc)',i:'IE00B0M62X26',
+ w:'Euro-Staatsanleihen, deren Wert mit den Preisen steigt. Hilft, wenn das Leben lange teurer wird. Kann fallen, wenn die Zinsen steigen.',z:'Steigen die Zinsen stärker als die Preise, sinkt der Wert um rund 7 % je Punkt.',fd:[['Nachbildung','physisch, kauft eine Auswahl der Anleihen'],['Fondsvolumen','1,8 Mrd. €, Dezember 2026'],['Erträge','thesaurierend: Sie bleiben im Fonds und werden wieder angelegt'],['Duration','7,2 Jahre'],['Tiefster Rückgang','−16 %']],x:[2022,9030]},
+la:{n:'Breite Anleihen weltweit',s:'Breite An\u00adleihen',ty:'Anleihen-ETF, alle Laufzeiten, schwankt mittelstark',t:.10,r:4.2,v:4.1,f:'iShares Core Global Aggregate Bond UCITS ETF EUR Hedged (Acc)',i:'IE00BDBRDM35',
+ w:'Fast 20.000 Anleihen von Staaten und Firmen aus aller Welt. Mehr Streuung und voraussichtlich mehr Zinsen als bei den kurzen Staatsanleihen, aber auch mehr Auf und Ab. Schwankende Wechselkurse sind weitgehend abgesichert.',z:'Steigen die Zinsen um 1 Punkt, sinkt der Wert um rund 6 %. Fallen sie, steigt er ähnlich stark.',fd:[['Nachbildung','physisch, kauft eine Auswahl der Anleihen'],['Währung','in Euro abgesichert'],['Fondsvolumen','2,8 Mrd. €, Dezember 2026'],['Erträge','thesaurierend: Sie bleiben im Fonds und werden wieder angelegt'],['Duration','6,1 Jahre'],['Tiefster Rückgang','−18 % (seit 2017)']],x:[2022,8650]},
+go:{n:'Gold',s:'Gold',ty:'Gold-ETC, kein ETF, schwankt stark',t:0,r:3,v:15,kx:', dazu beim Handeln rund 0,5'+NB+'% Kursabstand',f:'EUWAX Gold II',i:'DE000EWG2LD7',
+ w:'Ein Wertpapier, das mit echtem Gold hinterlegt ist. Gold entwickelt sich oft anders als Aktien, bringt aber keine Zinsen. Der Anteil ist fest auf rund 5 % begrenzt und wird von den Aktien abgezogen.',z:'Verlässlich ist der Schutz nicht: In manchen Krisen fällt auch Gold.',fd:[['Rechtsform','Schuldverschreibung der Börse Stuttgart Commodities'],['Hinterlegung','echtes Gold, 1 Gramm je Anteil'],['Erträge','keine'],['Steuer','Gewinne nach einem Jahr steuerfrei (heutiger Stand)'],['Schlechtestes Jahr','−30,5 % (2013)']],x:[2013,6950]}};
+const ORDER=['eq','ku','ge','il','la','go'],PILES=['all',...ORDER],LEVEL=['Vorsichtig','Mittel','Offensiv'],SHARE=[.3,.5,.7],INFL=.022;
+/* Jahr, was war, Rendite in %: Aktien, kurze Anleihen, Geldmarkt, Inflationsschutz, breite Anleihen, Gold */
+const YEARS=[
+[2008,'Finanzkrise. Die US-Bank Lehman Brothers geht pleite.',-39.2,6.42,3.85,3.56,6.04,9.0],
+[2009,'Die Wirtschaft schrumpft. Die Börsen erholen sich trotzdem.',30.43,4.12,.58,7.8,5.14,23.0],
+[2010,'Griechenland braucht Hilfskredite.',20.5,1.16,.29,.8,4.7,39.4],
+[2011,'Eurokrise. Die Angst um den Euro wächst.',-4.25,1.6,.73,-1.12,6.03,11.6],
+[2012,'Die Europäische Zentralbank verspricht, den Euro zu retten.',14.35,5.18,.11,10.75,5.53,6.1],
+[2013,'Sparzinsen gibt es kaum noch. Aktien steigen weiter.',17.49,3.1,-.01,-4.06,-0.33,-30.5],
+[2014,'Banken müssen erstmals Strafzinsen zahlen.',18.61,1.93,0,5.1,7.57,13.6],
+[2015,'Sorgen um China. Im Sommer rutschen die Kurse.',8.76,.83,-.23,.74,0.68,-1.9],
+[2016,'Die Briten stimmen für den Brexit.',11.09,.33,-.47,3.57,2.44,12.5],
+[2017,'Ein ruhiges Börsenjahr.',8.89,.05,-.52,1.2,1.06,-1.2],
+[2018,'Handelsstreit zwischen den USA und China.',-4.85,-.3,-.48,-1.66,-1.04,3.5],
+[2019,'Ein sehr gutes Börsenjahr.',28.93,.15,-.5,6.33,5.1,20.8],
+[2020,'Corona. Im März stürzen die Kurse ab, danach steigen sie wieder.',6.65,-.13,-.57,2.87,4.2,13.8],
+[2021,'Die Wirtschaft erholt sich von Corona.',27.54,-.86,-.6,6.07,-2.2,3.8],
+[2022,'Krieg in der Ukraine. Preise und Zinsen steigen stark. Auch Anleihen verlieren.',-13.01,-4.27,0,-9.73,-13.55,6.6],
+[2023,'Es gibt wieder Zinsen. Aktien erholen sich.',18.06,3.51,3.3,5.87,4.42,10.4],
+[2024,'Künstliche Intelligenz treibt die Börsen an.',25.33,3.09,3.8,.03,1.27,33.8],
+[2025,'Neue US-Zölle. Im April rutschen die Kurse.',7.86,2.28,2.23,.79,2.92,47.8]];
+
+const START=50000; /* Voreinstellung im Betragsfeld */
+const FRESH=()=>({v:3,edit:false,q:0,inc:null,part:null,will:null,set:false,kr:'crash',total:0,level:1,on:{eq:1,ku:1,ge:1,il:0,la:0,go:0},time:null,res:null,acc:null,T:10,story:'normal',when:0,y:null,draw:null,old:[],seen:false,infl:false,trip:null,more:false});
+let lastBuy='',S=FRESH(),step='fragen',msg={},fly=false;
+
+/* ---------- Risikoprofil: jede Antwort setzt eine Obergrenze, die niedrigste zählt ---------- */
+/* 0 = ohne Aktien, 1 = Vorsichtig, 2 = Mittel, 3 = Offensiv */
+const NAME=['Ohne Aktien',...LEVEL];
+const QS=[
+{k:'time',h:'Wann brauche ich das Geld?',s:'Zeit',o:()=>[['a','In den nächsten 5 Jahren',0],['b','In 5 bis 10 Jahren',1],['c','In 10 bis 15 Jahren',2],['d','In mehr als 15 Jahren',3]]},
+{k:'inc',h:'Reicht mein Einkommen auch ohne dieses Geld?',t:'Rente, Gehalt oder Miete im Vergleich zu den laufenden Ausgaben.',s:'Einkommen',o:()=>[['a','Ja, es bleibt etwas übrig',3],['b','Ja, aber knapp',2],['c','Nein, es fehlt etwas',1]]},
+{k:'part',h:'Wie viel von meinem Geld ist das?',t:'Ohne das eigene Haus oder die eigene Wohnung.',s:'Anteil',o:()=>[['a','Weniger als die Hälfte',3],['b','Etwa die Hälfte',2],['c','Fast alles',1]]},
+{k:'res',h:'Wie viel soll jederzeit griffbereit sein?',t:'Zum Beispiel für Auto, Dach, Pflege oder Urlaub.',s:'Griffbereit',o:()=>[[0,'Reserve ist schon da'],...[.1,.2,.33].map(x=>{const v=Math.round(S.total*x/unit())*unit();return[v,eur(v)]})]},
+{k:'will',h:'Welchen Verlust könnte ich ein paar Jahre aushalten, ohne zu verkaufen?',t:'Verluste auf dem Papier, die sich vielleicht wieder aufholen.',s:'Verlust',o:()=>[[0,'Keinen',0],...[.15,.25,.35].map((x,i)=>[i+1,'Bis zu '+eur(S.total*x),i+1])]}];
+const cap=k=>{const q=QS.find(q=>q.k===k),o=q.o().find(o=>o[0]===S[k]);return o?o[2]:3};
+const done=()=>QS.every(q=>S[q.k]!==null);
+const CAPS=()=>[['Zeit',cap('time')],['Finanzielle Lage',Math.min(cap('inc'),cap('part'))],['Tragbarer Verlust',cap('will')]];
+const fit=()=>Math.min(...CAPS().map(c=>c[1])),cur=()=>!S.on.eq?0:!safe().length?4:S.level+1;
+const setCap=c=>{if(c)setLevel(c-1);else{S.on.eq=0;S.on.go=0;if(!safe().length){S.on.ku=1;S.on.ge=1}}S.set=true};
+const apply=()=>{setCap(fit());S.T={a:5,b:5,c:10,d:15}[S.time]};
+
+/* ---------- Aufteilung in ganze Bündel ---------- */
+const UNITS=[500000,200000,100000,50000,20000,10000,5000,2000,1000,500,200,100],unit=()=>UNITS.find(u=>S.total/u>=20)||100;
+const safe=()=>ORDER.filter(k=>k!=='eq'&&k!=='go'&&S.on[k]);
+function parts(n,w){const sum=Object.values(w).reduce((a,b)=>a+b,0),o={},r=[];let left=n;for(const k in w){const x=n*w[k]/sum;o[k]=Math.floor(x+1e-9);left-=o[k];r.push([x-o[k],k])}r.sort((a,b)=>b[0]-a[0]);for(let i=0;i<left;i++)o[r[i][1]]++;return o}
+function alloc(){const u=unit(),U=Math.floor(S.total/u+1e-9),sf=safe(),bonds=sf.filter(k=>k!=='ge'),need=S.on.ge&&S.res?Math.min(U,Math.ceil(S.res/u)):0;
+ let eq=!S.on.eq?0:!sf.length?U:Math.round(U*SHARE[S.level]);eq=Math.min(eq,U-need);
+ const rest=U-eq,ge=!S.on.ge?0:!bonds.length?rest:Math.min(rest,need||Math.round(rest*.4)),a={eq,ge,...(bonds.length?parts(rest-ge,Object.fromEntries(bonds.map(k=>[k,k==='ku'?2:1]))):{})},o={};
+ for(const k of ORDER)o[k]=(a[k]||0)*u;
+ if(S.on.go&&o.eq){o.go=Math.min(o.eq,near(S.total*.05,u/2));o.eq-=o.go} /* Gold zählt als Risiko: es ersetzt Aktien */
+ const odd=S.total-U*u;if(odd>0)o[['ge','ku','il','la','eq'].find(k=>S.on[k])]+=odd;return o}
+/* Krisen: Veränderung in % für Aktien, Staatsanleihen, Geldmarkt, Inflationsschutz, breite Anleihen, Gold */
+const KR={
+crash:{n:'Aktiencrash',e:'ein Aktiencrash',h:'Aktien verlieren die Hälfte',v:[-50,0,0,-5,-5,0],t:'Seit 1970 fielen Aktien weltweit zweimal um mehr als die Hälfte. Beim ersten Mal waren sie nach rund 8 Jahren wieder im Plus, beim zweiten Mal nach fast 14 Jahren, weil zwei Krisen aufeinander folgten.'},
+infl:{n:'Inflationsschock',e:'ein Inflationsschock',h:'Preise und Zinsen steigen stark',v:[-25,-5,0,-10,-15,5],t:'Hier fallen Aktien und Anleihen gleichzeitig, ähnlich wie 2022. Je länger eine Anleihe läuft, desto mehr verliert sie. Dazu wird das Leben teurer.'},
+rez:{n:'Rezession',e:'eine Rezession',h:'Die Wirtschaft schrumpft',v:[-40,3,0,0,4,5],t:'Aktien fallen stark, sichere Staatsanleihen steigen oft, weil die Zinsen sinken. So war es 2008.'}};
+const near=(x,q)=>Math.round(x/q)*q; /* krumme Beträge ohne Scheingenauigkeit */
+const withLevel=(i,f)=>{const keep=[S.level,S.on];S.level=i;S.on={...S.on,eq:1};if(!safe().length)S.on={...S.on,ku:1,ge:1};const x=f();[S.level,S.on]=keep;return x};
+const total=a=>PILES.reduce((s,k)=>s+(a[k]||0),0),hit=(k,a=alloc())=>Object.fromEntries(ORDER.map((p,i)=>[p,a[p]*(1+KR[k].v[i]/100)])),loss=(k='crash')=>{const a=alloc();return near(S.total-total(tidy(hit(k,a),unit()/10)),unit()/10)},cost=(k,a)=>Math.round(a*POT[k].t/100);
+const mixName=()=>!S.on.eq?'Ohne Aktien':!safe().length?'Nur Aktien':LEVEL[S.level];
+/* runden, sodass die Teile zusammen die Summe ergeben */
+function tidy(a,q){const ks=ORDER.filter(k=>a[k]>0),sum=Math.round(total(a)/q);return Object.fromEntries(Object.entries(ks.length?parts(sum,Object.fromEntries(ks.map(k=>[k,a[k]]))):{}).map(([k,v])=>[k,v*q]))}
+
+/* ---------- Zukunft: Jahr für Jahr ----------
+   Normal = Basisszenario, Krise = Stresstest, Zufall = Monte-Carlo-Simulation mit eingebauten Krisen */
+const MAXT=25,STEP=MAXT+1,N=10000,RATE=.01,KT=['','crash','infl','rez'],PK=[0,.015,.03,.025]; /* PK: Wahrscheinlichkeit je Jahr */
+const each=f=>Object.fromEntries(ORDER.map((k,j)=>[k,f(k,j)])),grow=k=>Math.log(1+(POT[k].r-POT[k].t)/100),deval=y=>S.infl?(1+INFL)**y:1;
+let SIM=null;
+function sim(){if(SIM)return SIM;let s=20261224;
+ const u=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},g=()=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u()),pick=()=>{let x=u();for(let i=1;i<4;i++)if((x-=PK[i])<0)return i;return 0};
+ /* Normale Jahre so eingestellt, dass Rendite und Schwankung samt Krisen den Annahmen entsprechen */
+ const ju=ORDER.map((k,j)=>KT.map((c,i)=>i?Math.log(1+KR[c].v[j]/100):0)),me=ju.map(a=>a.reduce((m,x,i)=>m+PK[i]*x,0)),dr=ORDER.map((k,j)=>grow(k)-me[j]),
+  vo=ORDER.map((k,j)=>Math.sqrt(Math.max(0,(POT[k].v/100)**2-ju[j].reduce((m,x,i)=>m+PK[i]*x*x,0)+me[j]**2)));
+ const gr=ORDER.map(()=>new Float32Array(N*STEP).fill(1)),C=new Uint8Array(N*STEP),ca=new Float64Array(6),cb=new Float64Array(6),L=.179,L1=Math.sqrt(1-L*L),R7=Math.sqrt(.7),R3=Math.sqrt(.3);
+ for(let i=0;i<N/2;i++){const A=i*STEP,B=(N-1-i)*STEP,zi=RATE*g();ca.fill(0);cb.fill(0);
+  for(let y=1;y<=MAXT;y++){const q=g(),F=L*q+L1*g(),a=pick(),b=pick();C[A+y]=a;C[B+y]=b;
+   for(let j=0;j<6;j++){const z=j===0?q:j===2||j===5?g():R7*F+R3*g(),r=j===1||j===2?zi*y:0;ca[j]+=dr[j]+vo[j]*z+ju[j][a];cb[j]+=dr[j]-vo[j]*z+ju[j][b];gr[j][A+y]=Math.exp(ca[j]+r);gr[j][B+y]=Math.exp(cb[j]-r)}}}
+ return SIM={gr,C}}
+const MEMO=new Map();
+function outlook(T,infl=false){const a=alloc(),key=[...Object.values(a),T,infl].join();if(MEMO.has(key))return MEMO.get(key);if(MEMO.size>200)MEMO.clear();
+ const{gr}=sim(),ix=ORDER.map((k,j)=>j).filter(j=>a[ORDER[j]]>0),gs=ix.map(j=>gr[j]),as=ix.map(j=>a[ORDER[j]]),df=Array.from({length:T+1},(_,y)=>infl?(1+INFL)**-y:1),end=new Float64Array(N),low=new Float64Array(N),base=S.total-1e-6;let temp=0,minus=0;
+ for(let i=0,o=0;i<N;i++,o+=STEP){let m=Infinity,x=0;for(let y=1;y<=T;y++){x=0;for(let j=0;j<gs.length;j++)x+=as[j]*gs[j][o+y];x*=df[y];if(x<m)m=x}end[i]=x;low[i]=m;if(x<base)minus++;else if(m<base)temp++}
+ end.sort();low.sort();const q=(v,p)=>v[Math.round((N-1)*p)];let es=0;for(let i=0;i<N/20;i++)es+=end[i];
+ const w={never:(N-temp-minus)/N*100,temp:temp/N*100,minus:minus/N*100},n=parts(100,w),out={w,n,p:[.1,.5,.9].map(p=>q(end,p)),low:q(low,.1),es:es/(N/20)};MEMO.set(key,out);return out}
+/* Anzahl von 100, überall gleich gerundet */
+const cnt=(o,k)=>o.n[k]?String(o.n[k]):o.w[k]>0?'unter 1':'0';
+const plain=(T,infl)=>{const a=alloc();return total(each(k=>a[k]*Math.exp(grow(k)*T)))/(infl?(1+INFL)**T:1)},gain=(T,infl)=>near(plain(T,infl)-S.total,unit());
+/* Ein Weg durch die Jahre: Wert je Baustein für Jahr 0 bis T */
+function way(kind,i=S.draw){const a=alloc(),T=S.T,c=kind==='krise'?[1,Math.ceil(T/2),T][S.when]:0,marks=c?[[c,S.kr]]:[],p=[];
+ if(kind==='zufall'){const{gr,C}=sim(),o=i*STEP;for(let y=0;y<=T;y++){p.push(each((k,j)=>a[k]*gr[j][o+y]/deval(y)));if(y&&C[o+y])marks.push([y,KT[C[o+y]]])}}
+ else for(let y=0;y<=T;y++){const h=c&&y>=c;p.push(each((k,j)=>a[k]*Math.exp(grow(k)*(h?y-1:y))*(h?1+KR[S.kr].v[j]/100:1)/deval(y)))}
+ return{kind,c,marks,p,sum:p.map(total)}}
+/* Nach der Krise: Jahre bis zum alten Stand, und das Ergebnis, wenn die Aktien verkauft werden */
+function after(w){const at=w.p[w.c],v=(x,t)=>total(each(k=>x[k]*Math.exp(grow(k)*t)))/deval(t);let t=0;while(t<60&&v(at,t)<w.sum[w.c-1])t+=.25;return{t,sold:v({...at,eq:0,ge:at.ge+at.eq},S.T-w.c)}}
+
+/* ---------- Zeitreise ---------- */
+function path(sold){let v={...alloc()};const o=[v];YEARS.forEach((y,i)=>{v={...v};ORDER.forEach((k,j)=>v[k]*=1+y[2+j]/100);if(!i&&sold){v.ge+=v.eq;v.eq=0}o.push({...v})});return o.map(x=>tidy(x,unit()/10))}
+
+/* ---------- Bild ---------- */
+let prev={},shown=0,raf,late;
+function count(to,fast){cancelAnimationFrame(raf);clearTimeout(late);const el=$('big'),end=()=>{shown=to;el.textContent=eur(to)};if(fast||still()||shown===to)return end();const from=shown,t0=performance.now();
+ const go=t=>{const p=Math.max(0,Math.min(1,(t-t0)/650));shown=from+(to-from)*(1-(1-p)**3);el.textContent=eur(Math.round(shown/100)*100);p<1?raf=requestAnimationFrame(go):end()};raf=requestAnimationFrame(go);late=setTimeout(()=>{cancelAnimationFrame(raf);end()},900)}
+function paint(v){const box=$('piles'),W=box.clientWidth,u=unit()*([1,2,5,10,20,50].find(f=>(v.max||0)/unit()/f<=90)||50),big=W>500,wide=innerWidth>=900,ks=PILES.filter(k=>(v.start[k]||0)>0||(v.now[k]||0)>0||(v.peak?.[k]||0)>0),n=ks.length,H=wide?Math.max(190,Math.min(v.max?290:400,innerHeight-430)):big?170:v.tight?96:v.name==='heute'?132:v.name==='zukunft'?80:92,gap=n>3?10:big?34:18,g=2;
+ box.style.gap=gap+'px';const one=ks[0]==='all',pw=one?Math.min(W,520):Math.min(big?200:n<3?150:120,(W-gap*(n-1))/n),most=Math.max(1,Math.ceil((v.max||Math.max(...ks.map(k=>Math.max(v.start[k]||0,v.now[k]||0,v.peak?.[k]||0))))/u));
+ let c=one?10:1,w,h;for(;c<40;c++){w=(pw-g*(c-1))/c;h=Math.max(4,w*.46);if((one||w<=(wide?90:big?66:44))&&Math.ceil(most/c)*(h+g)<=H)break}
+ box.style.setProperty('--w',w.toFixed(2)+'px');box.style.setProperty('--h',h.toFixed(2)+'px');
+ const nu={};box.innerHTML=ks.map(k=>{const s=(v.start[k]||0)/u,f=(v.now[k]||0)/u,pk=Math.max(s,(v.peak?.[k]||0)/u),cnt=Math.ceil(Math.max(pk,f)-1e-6),old=prev[k]||0;nu[k]=f;let o='';
+  for(let i=0;i<cnt;i++){const full=Math.min(1,Math.max(0,f-i)),was=Math.min(1,Math.max(0,pk-i)),gone=was-full>1e-6;
+   o+=`<i class="b${gone?' gh':''}${i>=s-1e-6?' pl':''}${!gone&&!v.fast&&i>=old-1e-6?' in':''}" style="--d:${gone?(cnt-1-i)*70:Math.min(600,(i-Math.floor(old))*22)}ms">${full>1e-6?`<u style="--f:${((1-full)*100).toFixed(1)}%"></u>`:''}${gone&&v.fly?'<s></s>':''}</i>`}
+  const am=Math.round(v.now[k]||0).toLocaleString('de-DE')+(pw<72?'':NB+'€');
+  return`<div class="pile" style="--c:var(--${k});width:${pw}px"><div class="st" style="height:${one?Math.ceil(most/c)*(h+g):H}px;width:${(c*w+g*(c-1)+.6).toFixed(1)}px">${o}</div><div class="tab"></div><div class="nm">${POT[k].s}</div><div class="am">${am}</div></div>`}).join('');
+ prev=nu;box.setAttribute('aria-label',ks.map(k=>POT[k].n+': '+eur(v.now[k]||0)).join(', '));
+ const now=total(v.now),d=now-v.base;count(now,v.fast);$('lbl').textContent=v.label;$('leg').textContent=v.say||`Jedes Bündel sind ${eur(u)}.${v.leg?' '+v.leg:''}`;$('leg').className='leg'+(v.say?' say':'');
+ const ch=$('dif');ch.hidden=!v.diff;const dd=near(d,v.q||unit()/10);ch.textContent=dd?sgn(dd):v.name==='zukunft'?'wie am Anfang':'kein Verlust';ch.className='chip'+(d<0?' neg':'')}
+
+const LAND={IE:'Irland',LU:'Luxemburg'};
+const facts=k=>{const p=POT[k];return`<details class="fd"><summary>${k==='go'?'Details zum Gold-ETC':'Details zum ETF'}</summary>${[['Name',p.f],['Art',p.ty.split(',')[0]],['ISIN',p.i],['Kosten (TER)',pct(p.t)+' im Jahr'],...p.fd,...(LAND[p.i.slice(0,2)]?[['Fondssitz',LAND[p.i.slice(0,2)]]]:[])].map(x=>`<div class="ln"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</details>`};
+/* ---------- Linie durch die Jahre ---------- */
+function plot(box,{sum,T,ref,old=[],band,marks=[],lo,hi,H}){const W=box.clientWidth,x=y=>18+(W-36)*y/T,Y=v=>8+(H-16)*(1-(v-lo)/(hi-lo)),f=n=>n.toFixed(1),d=q=>q.map((v,i)=>(i?'L':'M')+f(x(i))+' '+f(Y(v))).join(''),y0=f(Y(S.total)),n=sum.length-1,A=d(sum)+`L${f(x(n))} ${y0}L18 ${y0}Z`,id=box.id;
+ box.style.height=H+'px';box._x=x;box._Y=Y;
+ box.innerHTML=`<svg aria-hidden="true">${band?`<path class="bd" d="${d(band[0])}${band[1].map((v,i)=>[v,i]).reverse().map(([v,i])=>`L${f(x(i))} ${f(Y(v))}`).join('')}Z"/>`:''}${old.map(q=>`<path class="o" d="${d(q)}"/>`).join('')}${ref?`<path class="r" d="${d(ref)}"/><text text-anchor="end" x="${f(x(T*.8)-8)}" y="${f(Math.max(14,Y(ref[Math.round(T*.8)])-6))}">ohne Krise</text>`:''}</svg><svg class="top" aria-hidden="true"><clipPath id="${id}-u"><rect width="${W}" height="${y0}"/></clipPath><clipPath id="${id}-d"><rect y="${y0}" width="${W}" height="${H}"/></clipPath>${band?'':`<path class="g" d="${A}" clip-path="url(#${id}-u)"/>`}<path class="v" d="${A}" clip-path="url(#${id}-d)"/><path class="l" d="${d(sum)}"/>${marks.map(([y])=>{const a=x(y-.5),b=Math.max(13,Y(sum[y-1])-7);return`<path class="k" d="M${f(a-7)} ${f(b-11)}h14l-7 11Z"/>`}).join('')}</svg><svg aria-hidden="true"><path class="z" d="M0 ${y0}H${W}"/></svg><i class="cur"></i><i class="pt"></i>`}
+const point=(box,y,v)=>{const c=box.querySelector('.cur'),p=box.querySelector('.pt');c.style.left=p.style.left=box._x(y)+'px';p.style.top=box._Y(v)+'px'};
+
+/* ---------- Bausteinliste (einmal anlegen, dann nur Werte ändern) ---------- */
+$('pots').innerHTML=ORDER.map(k=>{const p=POT[k];return`<div class="pot" id="pot-${k}" style="--c:var(--${k})"><label class="hit"><input type="checkbox" id="p-${k}"><b>${p.n}</b><strong class="a"></strong><span class="ty">${p.ty}</span>${p.vis?`<span>${p.vis}</span>`:''}<span class="ko"></span></label><details><summary>Was ist das?</summary><p>${p.w}</p><p>Schlechtestes Jahr seit 2008: Aus 10.000${NB}€ wurden ${eur(p.x[1])} (${p.x[0]}).</p>${p.z?`<p>${p.z}</p>`:''}${p.tip?`<p class="tip">${p.tip}</p>`:''}</details>${facts(k)}</div>`}).join('');
+
+const STEPS=['fragen','mischung','zukunft','ergebnis'],GO={mischung:'Weiter: Mischung',zukunft:'Weiter: Blick in die Zukunft',ergebnis:'Weiter: Ergebnis'};
+const press=(box,v)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(v)))};
+let play=0;const halt=()=>{clearInterval(play);play=0};
+
+/* ---------- Zukunft zeigen ---------- */
+let WAY=null,roll=0;const stop=()=>{clearInterval(roll);roll=0},J=n=>n===1?'1 Jahr':n+' Jahre';
+/* Bild oben für das Jahr am Regler */
+function look(fast){const w=WAY,T=S.T,y=Math.min(S.y??(w.c||T),T),hit=w.marks.some(m=>m[0]===y),q=w.c===1&&y===1?unit()/10:unit(),a=alloc(),now=y?tidy(w.p[y],q):a;
+ $('yr').value=y;$('yr').setAttribute('aria-valuetext',`${y?`Nach ${y} ${y>1?'Jahren':'Jahr'}`:'Heute'}: ${eur(total(now))}`);point($('way'),y,w.sum[y]);
+ return{name:'zukunft',start:a,now,base:S.total,q,max:w.max,diff:y>0,fast,fly:fly&&hit,peak:hit&&y>1?tidy(w.p[y-1],unit()):null,
+  label:!y?'Das Geld heute':`Nach ${y} ${y>1?'Jahren':'Jahr'}, `+(w.kind==='normal'?'wenn es normal läuft':w.kind==='zufall'?(hit?'nach einem Krisenjahr':'ausgelost'):y===w.c?'direkt nach der Krise':y<w.c?'noch vor der Krise':'mit der Krise'),
+  leg:S.infl?'Preissteigerung ist abgezogen.':'Hell: dazugekommen. Gestrichelt: verloren.'}}
+function zukunft(L){const T=S.T,kind=S.story==='zufall'&&S.draw===null?'normal':S.story,w=WAY=way(kind),a=alloc(),K=KR[S.kr],ref=kind==='normal'?w:way('normal'),o=outlook(T,S.infl),old=kind==='zufall'?S.old.map(i=>way('zufall',i).sum):[],E=eur(near(w.sum[T],unit())),R=eur(near(ref.sum[T],unit()));
+ press($('yrs'),T);press($('story'),kind);press($('kr'),S.kr);press($('wann'),S.when);$('k-opt').hidden=$('k-det').hidden=kind!=='krise';$('lot').hidden=kind!=='zufall';$('infl').checked=S.infl;$('yr').max=T;$('tip').hidden=!!S.slid||!!roll;$('e-t').textContent=`in ${T} Jahren`;if(kind==='krise')S.seen=true;
+ /* gleicher Maßstab für alle Krisen und Zeitpunkte */
+ let lo=Math.min(S.total,...ref.sum,...Object.keys(KR).map(k=>total(hit(k))/deval(1))),hi=Math.max(...ref.sum);
+ const band=kind==='normal'?outBand(T):null;if(kind==='zufall'){lo=Math.min(lo,...w.sum,...old.flat());hi=Math.max(o.p[2],...w.sum,...old.flat())}if(band)hi=Math.max(hi,band[1][T]);if(hi-lo<S.total*.12)hi=lo+S.total*.12;const pad=(hi-lo)*.05;
+ w.max=Math.max(...ref.p.flatMap(p=>Object.values(p)),...w.p.flatMap(p=>Object.values(p)));
+ plot($('way'),{sum:w.sum,T,ref:kind==='krise'?ref.sum:null,old,band,marks:w.marks,lo:lo-pad,hi:hi+pad,H:innerWidth>=900?210:160});
+ if(roll)veil();
+ /* zwei bis vier kurze Sätze je Sicht */
+ let t;if(roll)t=['Jahr für Jahr. Welche Zukunft kommt, weiß niemand.'];
+ else if(kind==='normal')t=['Lauter durchschnittliche Jahre. So glatt läuft es in Wirklichkeit nie.',`In 8 von 10 Fällen landet das Geld in der farbigen Fläche: nach ${T} Jahren zwischen ${eur(near(o.p[0],unit()))} und ${eur(near(o.p[2],unit()))}.`];
+ else if(kind==='zufall'){const y=w.sum.indexOf(Math.min(...w.sum.slice(1)),1),m=w.marks.slice(0,3).map(([y,k],i)=>`im ${y}. Jahr ${i?'':'kommt '}${KR[k].e}`);t=[(m.length?`I${m.join(', ').slice(1)}.`:'Ohne große Krise, aber mit guten und schlechten Jahren.')+(near(w.sum[y],unit()/10)>=S.total&&w.sum[y]<S.total-1e-6?' Einmal liegt das Geld ganz knapp unter dem Startbetrag.':w.sum[y]<S.total-1e-6?` Am tiefsten Punkt sind es ${eur(near(w.sum[y],unit()/10))} (Jahr ${y}).`:' Das Geld liegt an keinem Jahresende unter dem Startbetrag.'),`Nach ${T} Jahren sind es ${E}.`]}
+ else{const c=w.c,was=w.sum[c-1],is=w.sum[c],x=(was-is)/was,P=n=>Math.round(n*100)||'weniger als 1';
+  if(x<.0005)t=[x<-.0005?'Diese Mischung legt in der Krise sogar leicht zu.':'Diese Krise trifft dieses Geld nicht.',`Nach ${T} Jahren sind es ${E}.`];
+  else{const f=after(w),n=Math.max(1,Math.round(f.t)),so=eur(near(f.sold,unit()));t=[`<b>${K.h}.</b> Von je 100${NB}€ sind dann ${P(x)}${NB}€ weg. Um das aufzuholen, muss der Rest um ${P(was/is-1)}${NB}% wachsen. `+(c===T?'Dafür ist dann keine Zeit mehr.':c+f.t<=T?`Das dauert hier rund ${J(n)}.`:`Das würde rund ${J(n)} dauern. So viel Zeit ist hier nicht.`)+(is>=S.total?' Weg sind aber nur Gewinne, nicht das eingezahlte Geld.':''),
+   `Nach ${T} Jahren sind es ${E} statt ${R}`+(S.when?', genauso viel wie bei einer Krise am Anfang.':'.')+(!S.when&&a.eq&&f.sold<w.sum[T]&&so!==E?` Wer nach der Krise alle Aktien verkauft, landet bei ${so}.`:'')]}}
+ $('z-t').innerHTML=t.map(x=>`<p>${x}</p>`).join('');
+ /* Frage nur beim härtesten Fall: Aktiencrash gleich am Anfang */
+ $('k-ask').hidden=!(kind==='krise'&&S.kr==='crash'&&!S.when);$('c-no').hidden=!L;$('c-more').hidden=cur()>=3;$('c-yes').textContent=L?'Ja, das halte ich aus':'Ja, so soll es bleiben';$('c-more').textContent=L?'Ich könnte mehr aushalten':'Etwas Risiko könnte ich aushalten';$('c-yes').setAttribute('aria-pressed',String(S.acc!==null&&S.acc===L));$('c-fb').textContent=msg.crash||'';
+ if(kind==='krise'){const b=w.p[w.c-1],q=w.c===1?unit()/10:unit(),d=near(w.sum[w.c]-w.sum[w.c-1],q);$('c-h').textContent=K.t;$('k-l').innerHTML=ORDER.map((k,i)=>a[k]?`<div class="ln"><span>${POT[k].n}</span><b class="${K.v[i]<0?'neg':K.v[i]>0?'pos':''}">${K.v[i]?sgn(near(b[k]*K.v[i]/100,q/10))+` (${K.v[i]>0?'+':'−'}${Math.abs(K.v[i])}${NB}%)`:'unverändert'}</b></div>`:'').join('')+`<div class="ln"><span>Zusammen</span><b class="${d<0?'neg':d>0?'pos':''}">${d?sgn(d):eur(0)}</b></div>`}
+ /* 100 Punkte */
+ const C=['never','temp','minus'],mine=kind==='zufall'&&!roll?(w.sum[T]<S.total-1e-6?2:Math.min(...w.sum.slice(1))<S.total-1e-6?1:0):-1;
+ $('dots').innerHTML=C.map((k,j)=>Array.from({length:o.n[k]},(_,i)=>`<i class="d${j}${j===mine&&i===S.draw%o.n[k]?' on':''}"></i>`).join('')).join('');
+ $('d-l').innerHTML=['nie im Minus','zeitweise im Minus, am Ende im Plus','am Ende im Minus'].map((l,j)=>`<li><i class="d${j}"></i><span><b>${cnt(o,C[j])}</b> ${l}</span></li>`).join('');
+ $('d-n').textContent=`Im Minus heißt: weniger ${S.infl?'Kaufkraft als am Anfang':'als eingezahlt'}, gemessen an jedem Jahresende. Eine Schätzung, keine Garantie.`;
+ /* Fachzahlen */
+ const n=S.infl?outlook(T,false):o,z=S.infl?o:outlook(T,true),g=x=>'rund '+eur(near(x,unit())),two=(l,f)=>`<div class="ln"><span>${l}</span><b>${f(n)}<br>${f(z)} real</b></div>`;
+ $('z-d').innerHTML=two('Schlechte 10 % (10. Perzentil)',x=>g(x.p[0]))+two('Mitte (Median)',x=>g(x.p[1]))+two('Gute 10 % (90. Perzentil)',x=>g(x.p[2]))+two('Schnitt der schlechtesten 5 % (Expected Shortfall)',x=>g(x.es))+two('Tiefster Stand unterwegs, 10. Perzentil',x=>g(x.low))+two('Verlustrisiko am Ende',x=>(x.w.minus<.5?'unter 1':Math.round(x.w.minus))+NB+'%');
+ const M=[0,1,2].map(j=>withLevel(j,()=>({g:gain(T),k:Object.keys(KR).map(k=>loss(k)),n:outlook(T,false),r:outlook(T,true)}))),row=(l,fn)=>`<div class="vg"><span>${l}</span>${M.map((c,j)=>`<b class="${S.on.eq&&j===S.level?'me':''}">${fn(c)}</b>`).join('')}</div>`;
+ $('z-v').innerHTML=row(`Nach ${T} Jahren, normal`,c=>sgn(c.g))+row('Im Aktiencrash',c=>sgn(-c.k[0]))+row('Im Inflationsschock',c=>sgn(-c.k[1]))+row('Zeitweise im Minus, von 100 Fällen',c=>cnt(c.n,'temp'))+row('Am Ende im Minus, von 100 Fällen',c=>cnt(c.n,'minus'))+row('Am Ende im Minus nach Preissteigerung',c=>cnt(c.r,'minus'));
+ return look()}
+const BANDS=new Map();
+function outBand(T){const a=alloc(),key=[...Object.values(a),S.infl].join();if(!BANDS.has(key)){if(BANDS.size>30)BANDS.clear();const{gr}=sim(),n=4000,v=new Float64Array(n),lo=[S.total],hi=[S.total];
+  for(let y=1;y<=MAXT;y++){for(let i=0;i<n;i++){const o=(i<n/2?i:N-1-(i-n/2))*STEP+y;let x=0;for(let j=0;j<6;j++){const w=a[ORDER[j]];if(w)x+=w*gr[j][o]}v[i]=x/deval(y)}v.sort();lo.push(v[n*.1|0]);hi.push(v[n*.9|0])}BANDS.set(key,[lo,hi])}
+ return BANDS.get(key).map(x=>x.slice(0,T+1))}
+
+const why=()=>{const F=fit(),low=CAPS().filter(x=>x[1]===F).map(x=>x[0]);return low.length===3?'Alle drei Antworten sprechen dafür: Zeit, finanzielle Lage und tragbarer Verlust.':`Die vorsichtigste Antwort zählt. Hier ${low.length>1?'sind das':'ist das'}: ${low.join(' und ')}.`};
+function render(){
+ const a=alloc(),L=loss(),view={name:'heute',start:a,now:a,base:S.total,label:'Das Geld heute',diff:false},ask0=!S.total||S.edit,gate=(!S.set||!S.total)&&step!=='fragen';
+ if(!S.set)Object.assign(view,{start:{all:S.total},now:{all:S.total},leg:step==='fragen'?'Die Antworten unten verteilen sie.':''});
+ document.body.dataset.step=step;STEPS.forEach((s,i)=>{$('s-'+s).hidden=s!==step||gate||(s==='fragen'&&ask0);const l=$('nav').children[i];s===step?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current')});$('s-gate').hidden=!gate;$('g-h').hidden=$('g-l').hidden=!S.total;$('s-betrag').hidden=step!=='fragen'||!ask0;
+ if(step==='fragen'&&ask0&&document.activeElement!==$('total'))$('total').value=(S.total||START).toLocaleString('de-DE');$('t-err').textContent=msg.amt||'';
+ for(const box of document.querySelectorAll('[data-lv]')){if(!box.children.length)box.innerHTML=LEVEL.map((n,i)=>`<button type="button" data-v="${i}">${n}<span></span><span>in Aktien</span></button>`).join('');
+  press(box,S.set&&S.on.eq&&safe().length?S.level:-1);[...box.children].forEach((b,i)=>{b.children[0].textContent=eur(withLevel(i,()=>alloc().eq))})}
+
+ if(step==='fragen'){const ok=done()&&S.q>4,Q=QS[Math.min(S.q,4)];
+  $('prog').innerHTML=QS.map(q=>`<i class="${S[q.k]!==null?'on':''}"></i>`).join('');
+  $('q-h').textContent=ok?'Dazu passt: '+NAME[fit()]:Q.h;$('q-t').textContent=ok?why():Q.t||'';$('q-t').hidden=!$('q-t').textContent;$('q-t').className=ok?'':'hint';
+  $('q-a').hidden=ok;if(!ok)$('q-a').innerHTML=Q.o().map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${S[Q.k]===o[0]}">${o[1]}</button>`).join('');
+  $('q-l').innerHTML=`<button type="button" data-q="b"><span>Betrag<b>${eur(S.total)}</b></span><em>ändern</em></button>`+QS.map((q,i)=>{const o=q.o().find(o=>o[0]===S[q.k]);return S[q.k]===null||(!ok&&i===S.q)?'':`<button type="button" data-q="${i}"><span>${q.s}<b>${o?o[1]:eur(S[q.k])}</b></span><em>ändern</em></button>`}).join('');
+}
+
+ if(step==='mischung'&&!gate){
+  $('bx-c').textContent=L?sgn(-L):eur(0);$('bx-t').textContent=`Nach ${S.T} Jahren, normal`;$('bx-f').textContent=sgn(gain(S.T));Object.assign(view,{name:'mix',tight:true,say:msg.mix});
+  for(const k of ORDER){const r=$('pot-'+k),on=!!S.on[k];$('p-'+k).checked=on;r.classList.toggle('off',!on);r.hidden=['il','la','go'].includes(k)&&!S.more&&!on;r.querySelector('.a').textContent=on?eur(a[k]):'abgewählt';r.querySelector('.ko').textContent=on?`Kosten: ${eur(cost(k,a[k]))} im Jahr (${pct(POT[k].t)})${POT[k].kx||''}`:`Kosten: ${pct(POT[k].t)} im Jahr${POT[k].kx||''}`}
+  $('more').hidden=!!(S.on.il&&S.on.la&&S.on.go);$('more').textContent=S.more?'Weniger Bausteine zeigen':'Weitere Bausteine zeigen';$('more').setAttribute('aria-expanded',S.more);
+  $('kost').textContent=`Kosten zusammen: ${eur(ORDER.reduce((s,k)=>s+cost(k,a[k]),0))} im Jahr`}
+
+ if(step==='zukunft'&&!gate){const T=S.trip;$('zu').hidden=!!T;$('cr-trip').hidden=!T;
+  if(!T)Object.assign(view,zukunft(L));
+  else{const keep=path(false),p=T.sold?path(true):keep,y=T.y,base=T.sold?p[1]:p[0],now=y===1&&T.sold===null?keep[1]:p[y],mx=Math.max(...p.flatMap(o=>Object.values(o))),v=total(now),was=total(y?p[y-1]:p[0]),ask=y===1&&T.sold===null&&a.eq>0,end=y===18,sum=p.map(total);
+   Object.assign(view,{name:'trip',start:base,now,max:mx,label:y?`Ende ${YEARS[y-1][0]}`:'Anfang 2008',diff:y>0,leg:y?'Hell: dazugekommen. Gestrichelt: verloren.':'',fly:y===1&&T.sold===null&&fly});
+   $('t-t').innerHTML=y?`<b>${YEARS[y-1][0]}:</b> ${YEARS[y-1][1]}`:'<b>Anfang 2008:</b> Das Geld ist angelegt. Was jetzt kommt, weiß noch niemand.';const d=v-was;$('t-d').textContent=y?`In diesem Jahr: ${d?sgn(d):'unverändert'}`:'';$('t-d').className=d<0?'neg':'pos';
+   const lo=Math.min(...sum),hi=Math.max(...sum),pad=(hi-lo)*.06;plot($('t-way'),{sum:sum.slice(0,y+1),T:18,lo:lo-pad,hi:hi+pad,H:130});point($('t-way'),y,sum[y]);
+   $('t-ask').hidden=!ask;$('t-ctl').hidden=ask||end;$('t-play').textContent=play?'Anhalten':'Durchlaufen lassen';
+   const low=Math.min(...sum),e=sum[18],k=total(keep[18]);
+   $('t-end').textContent=!end?(T.sold&&y===1?'Verkauft. Das Geld aus den Aktien liegt jetzt im Geldmarkt.':T.sold===false&&y===1?'Behalten. Ob das gut geht, zeigt sich erst mit der Zeit.':''):
+    !a.eq?`Eine ruhige Fahrt: ${eur(e)} nach 18 Jahren. Mit Aktien wäre es deutlich mehr geworden, aber mit Crash.`:
+    T.sold?`Mit Verkauf sind es ${eur(e)}. Mit Behalten wären es ${eur(k)}. Das konnte 2008 aber niemand wissen.`:
+    `Aus ${eur(S.total)} wurden ${eur(e)}. Zwischendurch waren es nur ${eur(low)}. Garantiert ist so eine Erholung nicht: Wer Ende 2000 nur Aktien kaufte, war zwölf Jahre später gerade 5 % im Plus.`}}
+
+ if(step==='ergebnis'&&!gate){const c=[],ok=done(),F=fit(),X=cur(),low=CAPS().filter(x=>x[1]===F).map(x=>x[0]);
+  if(!ok)c.push(['o','?','Die fünf Fragen sind noch nicht alle beantwortet.','Fragen beantworten','fragen']);
+  else{for(const[n,v]of CAPS())c.push([v<X?'w':'',v<X?'!':'✓',`<b>${n}:</b> ${v===3?'lässt jede Mischung zu':v?'höchstens '+NAME[v]:'keine Aktien'}`]);if(X>F)c.push(['w','!','Die gewählte Mischung hat mehr Risiko, als die Antworten hergeben.','Zur passenden Mischung','fit']);else if(X<F)c.push(['','i',`Es ginge auch ${NAME[F]}. Vorsichtiger ist in Ordnung.`])}
+  if(a.ge)c.push(S.res&&a.ge<S.res?['w','!',`Nur ${eur(a.ge)} sind griffbereit.`]:['','✓',`${eur(a.ge)} sind jederzeit griffbereit.`]);else c.push([S.res?'w':'o',S.res?'!':'i','Im Depot ist nichts für spontane Ausgaben da.','Geldmarkt anwählen','ge']);
+  if(L&&!(S.acc!==null&&L<=S.acc))c.push(['o','?',`Im Aktiencrash wären ${eur(L)} weg. Halte ich das aus?`,'Ausprobieren','crash']);
+  $('e-h').textContent=(c.every(x=>!x[0])?'Dazu passt: ':'Bisher gewählt: ')+mixName();
+  $('e-w').textContent=!ok?'':X===F?why():'';$('e-w').hidden=!$('e-w').textContent;
+  $('e-chk').innerHTML=c.map(x=>`<div class="chk ${x[0]}"><i aria-hidden="true">${x[1]}</i><p>${x[2]}</p>${x[3]?`<button type="button" class="btn" data-do="${x[4]}">${x[3]}</button>`:''}</div>`).join('');
+  const Y=ok?{a:5,b:5,c:10,d:15}[S.time]:S.T,f=outlook(Y,false),R=outlook(Y,true);$('e-eh').textContent='Womit ist zu rechnen?';
+  $('e-e').innerHTML=[[`Nach ${Y} Jahren, normal`,gain(Y)],...Object.keys(KR).map(k=>['Krise: '+KR[k].n,-loss(k)])].map(x=>`<div class="ln"><span>${x[0]}</span><b class="${x[1]<0?'neg':x[1]>0?'pos':''}">${x[1]?sgn(x[1]):eur(0)}</b></div>`).join('')+[['Zeitweise im Minus, am Ende im Plus',f,'temp'],['Am Ende im Minus',f,'minus'],['Am Ende im Minus nach Preissteigerung',R,'minus']].map(([l,o,k])=>`<div class="ln"><span>${l}</span><b>${cnt(o,k)} von 100</b></div>`).join('');
+  const buy=ORDER.filter(k=>a[k]>0).map(k=>`<div class="buy"><b>${POT[k].n}</b><strong class="a">${eur(a[k])}</strong><span>${Math.round(a[k]/S.total*100)}${NB}% des Geldes</span><span>${POT[k].ty.split(',')[0]}, Kosten: ${eur(cost(k,a[k]))} im Jahr (${pct(POT[k].t)})${POT[k].kx||''}</span><span>ISIN <code>${POT[k].i}</code></span><span class="sm">${POT[k].f}</span>${POT[k].tip?`<p class="tip">${POT[k].tip}${a[k]>1e5?` Hier sind es mehr als 100.000${NB}€.`:''}</p>`:''}${facts(k)}</div>`).join('');if(buy!==lastBuy)$('e-buy').innerHTML=lastBuy=buy;
+  $('e-sum').textContent=`Zusammen ${eur(S.total)}, Kosten ${eur(ORDER.reduce((s,k)=>s+cost(k,a[k]),0))} im Jahr`;$('copy-fb').textContent=msg.copy||''}
+
+ const i=STEPS.indexOf(step),nx=STEPS[i+1];$('ft').innerHTML=step==='zukunft'&&!gate&&!S.trip&&!S.seen&&a.eq>0?`<button type="button" class="btn go" data-do="krise">Weiter: Krise ausprobieren</button><a class="btn" href="#mischung">Zurück</a>`:(nx&&!gate&&S.set&&!(step==='fragen'&&ask0)?`<a class="btn go" href="#${nx}">${GO[nx]}</a>`:'')+(i?`<a class="btn" href="#${STEPS[i-1]}">Zurück</a>`:'');
+ if(S.total&&!(step==='fragen'&&S.edit)){document.body.dataset.view=view.name;paint(view)}else document.body.dataset.view='leer';fly=false;
+ try{localStorage.setItem('risiko-3',JSON.stringify({...S,trip:null}))}catch{}try{window.claude?.hot?.snapshot?.(()=>S)}catch{}}
+
+/* ---------- Bedienung ---------- */
+const setLevel=i=>{S.set=true;S.level=i;S.on.eq=1;if(!safe().length){S.on.ku=1;S.on.ge=1}};
+$('q-a').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v===undefined)return;const Q=QS[S.q];S[Q.k]=Q.o().find(o=>String(o[0])===v)[0];S.acc=null;if(Q.k==='res'&&S.res)S.on.ge=1;
+ const nx=QS.findIndex(q=>S[q.k]===null);S.q=nx<0?5:nx;if(done())apply();render();$('q-h').tabIndex=-1;$('q-h').focus({preventScroll:true})};
+$('q-l').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.q==='b')S.edit=true;else S.q=+b.dataset.q;render()}};
+const digits=()=>+$('total').value.replace(/\D/g,'');
+$('total').oninput=()=>{const i=$('total'),end=i.value.length-i.selectionStart,n=digits();i.value=n?n.toLocaleString('de-DE'):'';const p=Math.max(0,i.value.length-end);i.setSelectionRange(p,p);msg.amt='';$('t-err').textContent=''};
+$('s-betrag').onsubmit=e=>{e.preventDefault();const n=digits();if(n<2000||n>2e7){msg.amt=n?`Bitte einen Betrag zwischen ${eur(2000)} und ${eur(2e7)} eingeben.`:'Bitte einen Betrag eingeben.';return render()}
+ msg.amt='';$('total').blur();if(n!==S.total){S.acc=null;S.trip=null;if(S.res){S.res=null;S.q=3}prev={}}S.total=n;S.edit=false;render()};
+for(const box of document.querySelectorAll('[data-lv]'))box.onclick=e=>{const b=e.target.closest('button');if(!b)return;setLevel(+b.dataset.v);msg.mix='';render()};
+$('pots').onchange=e=>{const k=e.target.id.slice(2),on=e.target.checked;if(on&&ORDER.filter(x=>S.on[x]).length>4){msg.mix='Fünf Bausteine sind genug. Bitte erst einen abwählen.';return render()}
+ if(k==='go'&&on&&!S.on.eq){msg.mix='Gold schwankt stark. Es gibt es hier nur zusammen mit Aktien.';return render()}
+ if(!on&&ORDER.filter(x=>x!=='go'&&S.on[x]).length===1&&k!=='go'){msg.mix='Ein Baustein muss übrig bleiben.';return render()}
+ S.on[k]=on?1:0;if(!S.on.eq)S.on.go=0;if(k==='ge'&&!on)S.res=null;
+ msg.mix=k==='go'?(on?'Rund 5 % Gold ersetzen einen Teil der Aktien. Das streut etwas mehr, ändert das Risiko aber nur wenig.':'Wieder etwas einfacher.'):!S.on.eq?'Ohne Aktien trifft ein Crash dieses Geld nicht. Es wächst dafür langsamer.':!safe().length?'Alles steckt in Aktien. Im Crash wäre die Hälfte weg.':on?{eq:'Mit Aktien ist mehr Wachstum möglich, aber auch ein Crash.',ku:'Ein ruhiger Baustein mehr.',ge:'Jetzt ist wieder Geld schnell griffbereit.',il:'Hilft, wenn die Preise lange stark steigen. 2022 verlor dieser Baustein trotzdem fast 10 %.',la:'Etwas mehr Zinsen. 2022 ging es hier aber um 14 % nach unten.'}[k]:{ku:'Das Geld liegt jetzt bei den anderen Bausteinen.',ge:'Jetzt fehlt der ruhigste Baustein für spontane Ausgaben.',il:'Wieder etwas einfacher.',la:'Wieder etwas ruhiger.'}[k];render()};
+$('more').onclick=()=>{S.more=!S.more;render()};
+$('kr').onclick=e=>{const b=e.target.closest('button');if(b){stop();S.kr=b.dataset.v;S.y=null;msg.crash='';fly=true;render()}};
+const move=(to,txt)=>{const was=alloc().eq,b=cur();S.acc=null;S.y=null;if(done()){S.will=Math.max(0,Math.min(3,to));setCap(fit())}else setCap(Math.max(0,Math.min(3,to)));fly=true;
+ msg.crash=cur()===b?`Den Verlust könnte ich tragen, aber hier bremst: ${CAPS().filter(x=>x[1]===fit()).map(x=>x[0]).join(' und ')}. Deshalb bleibt es bei ${mixName()}.`:S.on.eq?`${txt}: ${eur(alloc().eq)} in Aktien statt ${eur(was)}. Und so?`:'Jetzt ganz ohne Aktien. Dann bleibt der Crash aus, aber das Geld wächst langsamer.';render()};
+$('c-no').onclick=()=>move(cur()-1,'Jetzt vorsichtiger');$('c-more').onclick=()=>move(cur()+1,'Jetzt mehr Risiko');
+$('c-yes').onclick=()=>{S.acc=loss();msg.crash=`Gut, dabei bleibt es: ${mixName()}.`;render()};
+const trip=t=>{S.trip=t;render()};
+$('t-go').onclick=()=>{trip({y:0,sold:null});scrollTo(0,0)};$('t-again').onclick=()=>{halt();trip({y:0,sold:null})};$('t-back').onclick=()=>{halt();trip(null);scrollTo(0,0)};
+const fwd=()=>{const t=S.trip;if(!t||t.y>=18||(t.y===1&&t.sold===null&&alloc().eq>0)){halt();return render()}fly=t.y===0;t.y++;if(t.y===18||(t.y===1&&alloc().eq>0))halt();render()};
+$('t-next').onclick=()=>{halt();fwd()};$('t-play').onclick=()=>{if(play){halt();return render()}play=setInterval(fwd,1300);fwd()};
+$('t-keep').onclick=()=>{S.trip.sold=false;render()};$('t-sell').onclick=()=>{S.trip.sold=true;render()};
+$('yrs').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){stop();S.T=+v;S.y=null;render()}};$('infl').onchange=e=>{stop();S.infl=e.target.checked;render()};
+$('story').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;msg.crash='';if(v==='zufall')return draw();stop();S.story=v;S.y=null;fly=v==='krise';render()};
+$('wann').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){stop();S.when=+v;S.y=null;msg.crash='';fly=true;render()}};
+const goTo=y=>{const was=roll;S.slid=true;$('tip').hidden=true;stop();S.y=y;if(was)render();else paint(look(true))};
+$('yr').oninput=()=>goTo(+$('yr').value);
+$('way').onclick=e=>{const b=$('way').getBoundingClientRect();goTo(Math.max(0,Math.min(S.T,Math.round((e.clientX-b.left-18)/(b.width-36)*S.T))))};
+/* Auslosen: der Weg erscheint Jahr für Jahr, das Geld oben läuft mit */
+const veil=()=>{$('way').querySelector('.top').style.clipPath=`inset(0 ${(100-100*($('way')._x(S.y||0)+3)/$('way').clientWidth).toFixed(1)}% 0 0)`};
+function draw(){stop();if(S.draw!==null)S.old=[S.draw,...S.old].slice(0,8);S.draw=Math.floor(Math.random()*N);S.story='zufall';S.y=null;if(still())return render();
+ S.y=0;roll=setInterval(()=>{if(++S.y>=S.T){stop();S.y=null;return render()}paint(look(true));veil()},Math.max(80,1900/S.T));render()}
+$('lot').onclick=draw;
+$('ft').onclick=e=>{if(!e.target.closest('[data-do]'))return;stop();Object.assign(S,{story:'krise',kr:'crash',when:0,y:null});msg.crash='';fly=true;render();scrollTo(0,0)};
+$('e-chk').onclick=e=>{const d=e.target.closest('button')?.dataset.do;if(!d)return;if(d==='fit'){setCap(fit());render()}else if(d==='ge'){S.on.ge=1;render()}else location.hash=d};
+$('copy').onclick=async()=>{const a=alloc(),tx=[`Mischung: ${mixName()}`,...ORDER.filter(k=>a[k]>0).map(k=>`${POT[k].n} (${POT[k].ty.split(',')[0]}): ${eur(a[k])}, ${Math.round(a[k]/S.total*100)} %\n${POT[k].f}\nISIN ${POT[k].i}, Kosten ${eur(cost(k,a[k]))} im Jahr`),$('e-sum').textContent].join('\n\n');try{await navigator.clipboard.writeText(tx);msg.copy='Kopiert. Jetzt in eine Nachricht einfügen.'}catch{msg.copy='Kopieren klappt hier nicht. Bitte ein Bildschirmfoto machen.'}render()};
+$('reset').onclick=()=>{S=FRESH();msg={};prev={};location.hash='fragen';render()};
+
+const route=()=>{let h=location.hash.slice(1);const jump=h==='crash'||h==='normal';stop();halt();
+ if(jump){S.y=null;S.story=h==='crash'?'krise':'normal';if(h==='crash'){S.kr='crash';S.when=0}h='zukunft'}
+ const nx=STEPS.includes(h)?h:'fragen',ch=nx!==step;if(ch){step=nx;S.trip=null;msg={};S.y=null}if(ch||jump){fly=step==='zukunft'&&S.story==='krise';scrollTo(0,0)}render()};
+addEventListener('hashchange',route);
+const start=d=>{let o=d;if(!o||o.v!==3)try{o=JSON.parse(localStorage.getItem('risiko-3'))}catch{}if(o&&o.v===3)S={...FRESH(),...o,on:{...FRESH().on,...o.on},edit:false};route()};
+const h=window.claude?.hot;if(h?.ready)h.ready(start);else start(h?.data);
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$('piles').clientWidth;if(Math.abs(w-lastW)>1){lastW=w;render()}});ro.observe($('piles'));
+}
+</script></body></html>
