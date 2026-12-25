@@ -97,7 +97,7 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 .sofar{border-top:1.5px solid var(--line)}.sofar button{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;min-height:52px;padding:6px 0;border:0;border-bottom:1.5px solid var(--line);background:none;font-size:17px;line-height:1.3}.sofar b{display:block}.sofar em{font-style:normal;color:var(--plus);font-weight:600}
 </style>
 <div class="step" id="s-gate" hidden><h2>Erst fünf kurze Fragen</h2><p>Aus den Antworten entsteht die passende Mischung. Vorher schlägt das Werkzeug nichts vor.</p><a class="btn go" href="#fragen">Zu den Fragen</a><h3 id="g-h">Oder selbst ausprobieren</h3><div class="seg" id="g-l" data-lv role="group" aria-label="Mischung wählen"></div></div>
-<form class="step" id="s-betrag" hidden novalidate><h2><label for="total">Um wie viel Geld geht es?</label></h2><p class="hint">50.000 € sind nur ein Beispiel. Einfach den eigenen Betrag eintippen.</p>
+<form class="step" id="s-betrag" hidden novalidate><h2><label for="total">Um wie viel Geld geht es?</label></h2><p class="hint" id="t-h">50.000 € sind nur ein Beispiel. Einfach den eigenen Betrag eintippen.</p>
 <div class="eu"><input id="total" inputmode="numeric" autocomplete="off" aria-describedby="t-err"><span aria-hidden="true">€</span></div><p class="fb" id="t-err" aria-live="polite"></p><button type="submit" class="btn go">Weiter</button></form>
 <div class="step" id="s-fragen">
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -468,7 +468,7 @@ function render(){
  const a=alloc(),L=loss(),view={name:'heute',start:a,now:a,base:S.total,label:'Das Geld heute',diff:false},ask0=!S.total||S.edit,gate=(!S.set||!S.total)&&step!=='fragen';
  if(!S.set)Object.assign(view,{start:{all:S.total},now:{all:S.total},leg:''});
  document.body.dataset.step=step;STEPS.forEach((s,i)=>{$('s-'+s).hidden=s!==step||gate||(s==='fragen'&&ask0);const l=$('nav').children[i];s===step?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current')});$('s-gate').hidden=!gate;$('g-h').hidden=$('g-l').hidden=!S.total;$('s-betrag').hidden=step!=='fragen'||!ask0;
- if(step==='fragen'&&ask0&&document.activeElement!==$('total'))$('total').value=(S.total||START).toLocaleString('de-DE');$('t-err').textContent=msg.amt||'';
+ if(step==='fragen'&&ask0&&document.activeElement!==$('total'))$('total').value=(S.total||START).toLocaleString('de-DE');$('t-err').textContent=msg.amt||'';$('t-h').hidden=!!S.total;
  for(const box of document.querySelectorAll('[data-lv]')){if(!box.children.length)box.innerHTML=LEVEL.map((n,i)=>`<button type="button" data-v="${i}">${n}<span></span><span>in Aktien</span></button>`).join('');
   press(box,S.set&&S.on.eq&&safe().length?S.level:-1);[...box.children].forEach((b,i)=>{b.children[0].textContent=eur(withLevel(i,()=>alloc().eq))})}
 
@@ -564,7 +564,8 @@ const route=()=>{let h=location.hash.slice(1);const jump=h==='crash'||h==='norma
  if(jump){S.y=null;if(h==='crash'){S.story='krise';S.kr='crash';S.when=0;h='krisen'}else h='zukunft'}
  const nx=STEPS.includes(h)?h:'fragen',ch=nx!==step;if(ch){step=nx;S.trip=null;msg={};S.y=null}if(ch||jump){fly=step==='krisen'&&S.story==='krise';scrollTo(0,0)}render()};
 addEventListener('hashchange',route);
-const start=d=>{let o=d;if(!o||o.v!==3)try{o=JSON.parse(localStorage.getItem('risiko-3'))}catch{}if(o&&o.v===3)S={...FRESH(),...o,on:{...FRESH().on,...o.on},edit:false};route()};
+const start=d=>{let o=d;if(!o||o.v!==3)try{o=JSON.parse(localStorage.getItem('risiko-3'))}catch{}if(o&&o.v===3)S={...FRESH(),...o,on:{...FRESH().on,...o.on},trip:null};
+ S.edit=true;if(location.hash)try{history.replaceState(null,'','#fragen')}catch{location.hash='fragen'}route()}; /* Beim Öffnen kommt immer zuerst der Betrag */
 const h=window.claude?.hot;if(h?.ready)h.ready(start);else start(h?.data);
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('piles').clientWidth;if(Math.abs(w-lastW)>1){lastW=w;render()}});ro.observe($('piles'));
 }
