@@ -136,7 +136,7 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 
 <style>
 .ends{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3;color:var(--mut)}
-.now{min-height:104px}
+.now{min-height:158px}.now .rows:empty{border:0}
 .seg.sm button{min-height:48px;font-size:16px}
 .sw{display:grid;grid-template-columns:repeat(2,1fr);padding:4px;border-radius:12px;background:var(--bg)}.sw button{min-height:48px;padding:4px;border:0;border-radius:9px;background:none;color:var(--mut);font-size:17px}.sw button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px #0004}
 .yn{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.yn button{min-height:52px;padding:6px 4px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:600;font-size:17px;line-height:1.2}.yn button[aria-pressed=true]{background:var(--ink);color:var(--card)}
@@ -205,7 +205,8 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 <div class="step" id="s-zeitreise" hidden>
 <h2>Wie war es wirklich?</h2>
 <label class="from"><span>Angelegt Anfang</span><select id="t-from"></select></label>
-<div aria-live="polite" class="now"><p id="t-t"></p><p id="t-d" style="font-weight:800"></p></div>
+<p class="hint" id="t-0" hidden>Diese Mischung enthält keine Aktien. Einbrüche an der Börse treffen sie kaum.</p>
+<div aria-live="polite" class="now"><p id="t-t"></p><div id="t-d" class="rows" style="margin-top:8px"></div></div>
 <div class="ans two" id="t-ctl"><button type="button" class="btn alt" id="t-next">Ein Jahr weiter</button><button type="button" class="btn" id="t-play">Durchlaufen lassen</button></div>
 <div id="t-pic"><div class="way" id="t-way"></div><p class="ends"><span id="t-s">2008</span><span>gestrichelt: Startbetrag</span><span>2025</span></p></div>
 <p class="fb" id="t-end" aria-live="polite"></p>
@@ -505,7 +506,7 @@ function render(){
  if(step==='zeitreise'&&!gate){const T=S.trip??={y:0},Y=tour(),n=Y.length;$('t-from').value=S.ys;$('t-s').textContent=S.ys;
   {const p=path(),y=T.y,now=p[y],mx=Math.max(...p.flatMap(o=>Object.values(o))),v=total(now),was=total(y?p[y-1]:p[0]),end=y===n,sum=p.map(total);
    Object.assign(view,{name:'trip',start:p[0],now,max:mx,label:y?`Ende ${Y[y-1][0]}`:`Anfang ${S.ys}`,diff:y>0,leg:y?'Gestrichelt: verloren.':'',fly:y>0&&fly});
-   $('t-t').innerHTML=y?`<b>${Y[y-1][0]}:</b> ${Y[y-1][1]}`:`<b>Anfang ${S.ys}:</b> Das Geld ist angelegt. Was jetzt kommt, weiß noch niemand.`;const d=v-was;$('t-d').textContent=y?`In diesem Jahr: ${d?sgn(d):'unverändert'}`:'';$('t-d').className=d<0?'neg':'pos';
+   $('t-t').innerHTML=y?`<b>${Y[y-1][0]}:</b> ${Y[y-1][1]}`:`<b>Anfang ${S.ys}:</b> Das Geld ist angelegt. Was jetzt kommt, weiß noch niemand.`;const row=(l,d)=>`<div class="ln"><span>${l}</span><b class="${d<0?'neg':d?'pos':''}">${d?sgn(d):'unverändert'}</b></div>`;$('t-d').innerHTML=y?row(`Nur im Jahr ${Y[y-1][0]}`,v-was)+(y>1?row(`Insgesamt seit Anfang ${S.ys}`,v-S.total):''):'';$('t-0').hidden=a.eq>0;
    const lo=Math.min(...sum),hi=Math.max(...sum),pad=(hi-lo)*.06;$('t-pic').hidden=!y;plot($('t-way'),{sum:sum.slice(0,y+1),T:n,lo:lo-pad,hi:hi+pad,H:130});point($('t-way'),y,sum[y]);
    $('t-again').hidden=!end;$('t-ctl').hidden=end;$('t-play').textContent=play?'Anhalten':'Durchlaufen lassen';
    const low=Math.min(...sum),e=sum[n];
