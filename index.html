@@ -30,11 +30,12 @@ h1{font-size:clamp(26px,4.4vw,42px)}
 body:not([data-step=fragen]) h1{font-size:clamp(18px,3.2vw,32px)}
 #nav{display:flex;gap:3px;margin-top:10px}
 #nav a{flex:1 1 auto;padding-inline:1px;min-height:46px;display:grid;place-items:center;text-decoration:none;font-size:clamp(13.5px,2.2vw,18px);border-bottom:4px solid var(--line);color:var(--mut)}
+@media (max-width:480px){#nav a{font-family:Arial,sans-serif;font-size:13px}}/* sechs Reiter in einer Zeile */
 #nav a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
 </style>
 <header class="wrap">
 <h1>Wie viel Risiko passt zu mir?</h1>
-<nav id="nav" aria-label="Schritte"><a href="#fragen">Fragen</a><a href="#mischung">Mischung</a><a href="#zukunft">Zukunft</a><a href="#krisen">Krisen</a><a href="#ergebnis">Ergebnis</a></nav>
+<nav id="nav" aria-label="Schritte"><a href="#fragen">Fragen</a><a href="#mischung">Mischung</a><a href="#zukunft">Zukunft</a><a href="#krisen">Krisen</a><a href="#zeitreise">Zeitreise</a><a href="#ergebnis">Ergebnis</a></nav>
 </header>
 
 <style>
@@ -136,7 +137,7 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 .ends{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3;color:var(--mut)}
 .now{min-height:104px}
 .seg.sm button{min-height:48px;font-size:16px}
-.sw{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:12px;background:var(--bg)}.sw button{min-height:48px;padding:4px;border:0;border-radius:9px;background:none;color:var(--mut);font-size:17px}.sw button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px #0004}
+.sw{display:grid;grid-template-columns:repeat(2,1fr);padding:4px;border-radius:12px;background:var(--bg)}.sw button{min-height:48px;padding:4px;border:0;border-radius:9px;background:none;color:var(--mut);font-size:17px}.sw button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px #0004}
 .yn{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.yn button{min-height:52px;padding:6px 4px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:600;font-size:17px;line-height:1.2}.yn button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .rows{border-bottom:1.5px solid var(--line)}.rows .ln{padding-block:9px}.cap{font-size:16px;line-height:1.25}
 /* Der Weg: eine Linie durch die Jahre. Fläche über dem Startbetrag = Gewinn, darunter = Verlust */
@@ -172,7 +173,7 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 
 <div class="step" id="s-krisen" hidden>
 <h2>Und wenn es schlecht läuft?</h2>
-<div class="sw" id="story" role="group" aria-label="Was ansehen?"><button type="button" data-v="krise">Krise</button><button type="button" data-v="zufall">Zufall</button><button type="button" data-v="reise">Zeitreise</button></div>
+<div class="sw" id="story" role="group" aria-label="Was ansehen?"><button type="button" data-v="krise">Krise</button><button type="button" data-v="zufall">Zufall</button></div>
 <div class="step" id="zu">
 <div class="seg sm" id="kr" role="group" aria-label="Krise wählen"><button type="button" data-v="crash">Crash</button><button type="button" data-v="infl">Inflation</button><button type="button" data-v="rez">Rezession</button></div>
 <div><div class="way" id="k-way"></div><input type="range" class="yr" id="k-yr" min="0" step="1" aria-label="Jahr im Bild"><p class="ends"><span>heute</span><span>gestrichelt: Startbetrag</span><span id="k-e"></span></p></div>
@@ -194,14 +195,18 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 <div class="step" id="k-opt"><h3 id="w-l">Wann kommt die Krise?</h3><div class="seg sm" id="wann" role="group" aria-labelledby="w-l"><button type="button" data-v="0">Am Anfang</button><button type="button" data-v="1">In der Mitte</button><button type="button" data-v="2">Am Ende</button></div></div>
 <label class="ck"><input type="checkbox" class="infl"><span>Preissteigerung abziehen</span></label></div></details>
 </div>
-<div class="step" id="cr-trip" hidden>
+</div>
+
+<style>.from{display:flex;align-items:center;gap:12px;font-weight:600}.from select{font:inherit;font-weight:800;font-size:20px;color:var(--ink);background:var(--card);min-height:52px;padding:4px 14px;border:2px solid var(--ink);border-radius:8px;cursor:pointer}</style>
+<div class="step" id="s-zeitreise" hidden>
+<h2>Wie war es wirklich?</h2>
+<label class="from"><span>Angelegt Anfang</span><select id="t-from"></select></label>
 <div aria-live="polite" class="now"><p id="t-t"></p><p id="t-d" style="font-weight:800"></p></div>
-<div class="ans two" id="t-ctl"><button type="button" class="btn go" id="t-next">Ein Jahr weiter</button><button type="button" class="btn" id="t-play">Durchlaufen lassen</button></div>
+<div class="ans two" id="t-ctl"><button type="button" class="btn alt" id="t-next">Ein Jahr weiter</button><button type="button" class="btn" id="t-play">Durchlaufen lassen</button></div>
 <div class="step" id="t-ask"><h3>Was hätte ich jetzt gemacht?</h3><div class="ans two"><button type="button" class="btn" id="t-keep">Alles behalten</button><button type="button" class="btn" id="t-sell">Aktien verkaufen</button></div></div>
-<div id="t-pic"><div class="way" id="t-way"></div><p class="ends"><span>2008</span><span>gestrichelt: Startbetrag</span><span>2025</span></p></div>
+<div id="t-pic"><div class="way" id="t-way"></div><p class="ends"><span id="t-s">2008</span><span>gestrichelt: Startbetrag</span><span>2025</span></p></div>
 <p class="fb" id="t-end" aria-live="polite"></p>
 <button type="button" class="btn" id="t-again">Noch einmal von vorn</button>
-</div>
 </div>
 
 <style>
@@ -246,7 +251,7 @@ main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;
 <details><summary>So wird gerechnet</summary><ul>
 <li><b>Risikoprofil:</b> Zeit, finanzielle Lage und tragbarer Verlust ergeben je eine Obergrenze: ohne Aktien, 30, 50 oder 70 % Aktien. Die niedrigste zählt. Zeit: unter 5 Jahre keine Aktien, 5 bis 10 Jahre 30 %, 10 bis 15 Jahre 50 %, darüber 70 %. Einkommen: mit Puffer 70 %, knapp 50 %, nicht gedeckt 30 %. Anteil am Geldvermögen: unter der Hälfte 70 %, etwa die Hälfte 50 %, fast alles 30 %. Das sind einfache Regeln, keine amtliche Vorgabe.</li>
 <li><b>Krisen:</b> gesetzte Annahmen für Aktien, Staatsanleihen, Geldmarkt, Inflationsschutz, breite Anleihen, Gold. Aktiencrash: −50, 0, 0, −5, −5, 0 %. Inflationsschock: −25, −5, 0, −10, −15, +5 %. Rezession: −40, +3, 0, 0, +4, +5 %. Zum Vergleich 2008: −39, +6, +4, +4, +6, +9 %. 2022: −13, −4, 0, −10, −14, +7 %. Vor und nach der Krise folgen durchschnittliche Jahre. Eine besonders schnelle Erholung ist nicht eingerechnet, obwohl auf Einbrüche über 40 % früher meist überdurchschnittliche Jahre folgten.</li>
-<li><b>Zeitreise:</b> echte Jahresrenditen 2008 bis 2025. Für Aktien der Index MSCI ACWI in Euro, für alle anderen Bausteine die ETFs selbst, bei den kurzen Staatsanleihen die ausschüttende Variante. Bei den breiten Anleihen bis 2021 der Index Bloomberg Global Aggregate (in Euro abgesichert), danach der ETF. Für Gold der Goldpreis in Euro.</li>
+<li><b>Zeitreise:</b> echte Jahresrenditen 2008 bis 2025, das Startjahr ist wählbar. Die Frage nach dem Verkauf kommt im ersten Jahr, in dem Aktien mindestens 4 % verlieren. Für Aktien der Index MSCI ACWI in Euro, für alle anderen Bausteine die ETFs selbst, bei den kurzen Staatsanleihen die ausschüttende Variante. Bei den breiten Anleihen bis 2021 der Index Bloomberg Global Aggregate (in Euro abgesichert), danach der ETF. Für Gold der Goldpreis in Euro.</li>
 <li><b>Zukunft und Krisen:</b> „Zukunft“ zeigt als Linie das Basisszenario aus lauter durchschnittlichen Jahren. So glatt läuft es in Wirklichkeit nie. Die Fläche zeigt, wo 99 von 100 der ausgelosten Verläufe liegen (0,5. bis 99,5. Perzentil), rot heißt unter dem Startbetrag. Die Höhe ist dort im Verhältnis gezeichnet: Eine Verdopplung ist genauso hoch wie eine Halbierung tief. Im Reiter „Krisen“ ist „Krise“ der Stresstest und „Zufall“ die Monte-Carlo-Simulation. Bei einer Einmalanlage ohne Entnahmen ist das Ergebnis am Ende gleich, egal in welchem Jahr die Krise kommt. Nur der Weg dorthin unterscheidet sich.</li>
 <li><b>Zufall und 100 Zukünfte:</b> 10.000 Verläufe, Jahr für Jahr und für alle Bausteine gemeinsam. Krisen sind eingebaut: In jedem Jahr kommt mit 7 % Wahrscheinlichkeit eine der drei, im Schnitt also etwa alle 14 Jahre (Aktiencrash 1,5 %, Rezession 2,5 %, Inflationsschock 3 % im Jahr). Die übrigen Jahre sind so eingestellt, dass Rendite und Schwankung insgesamt zu den Annahmen passen. Aktien und Anleihen laufen leicht gleich (Korrelation 0,1 bis 0,2), Anleihen untereinander stark. Annahmen pro Jahr vor ETF-Kosten: Aktien 6 % mit 15,5 % Schwankung, kurze Staatsanleihen 3,3 %, Geldmarkt 2,6 %, Inflationsschutz 3,9 %, breite Anleihen 4,2 % mit 4,1 % Schwankung (J.P. Morgan: 4,7 %), Gold 3 % mit 15 % Schwankung, unabhängig von den anderen. Die ETF-Kosten sind abgezogen. Preissteigerung 2,2 % im Jahr. Die Zinsen für Geldmarkt und kurze Anleihen dürfen im Schnitt um rund 1 Punkt nach oben oder unten abweichen. Die 6 % sind vorsichtig gewählt: Seit 2001 waren es 6,6 % im Jahr, J.P. Morgan rechnet mit 7 %.</li>
 <li><b>Kein Umschichten:</b> Das Geld bleibt liegen. Der Aktienanteil steigt dadurch auf lange Sicht meist an.</li>
@@ -300,7 +305,7 @@ const YEARS=[
 [2025,'Neue US-Zölle. Im April rutschen die Kurse.',7.86,2.28,2.23,.79,2.92,47.8]];
 
 const START=50000; /* Voreinstellung im Betragsfeld */
-const FRESH=()=>({v:3,edit:false,q:0,inc:null,part:null,will:null,set:false,kr:'crash',total:0,level:1,on:{eq:1,ku:1,ge:1,il:0,la:0,go:0},time:null,res:null,acc:null,T:10,story:'krise',when:0,y:null,draw:null,old:[],infl:false,trip:null,more:false});
+const FRESH=()=>({v:3,edit:false,q:0,inc:null,part:null,will:null,set:false,kr:'crash',total:0,level:1,on:{eq:1,ku:1,ge:1,il:0,la:0,go:0},time:null,res:null,acc:null,T:10,story:'krise',when:0,y:null,draw:null,old:[],infl:false,trip:null,ys:2008,more:false});
 let lastBuy='',S=FRESH(),step='fragen',msg={},fly=false;
 
 /* ---------- Risikoprofil: jede Antwort setzt eine Obergrenze, die niedrigste zählt ---------- */
@@ -376,7 +381,9 @@ function way(kind,i=S.draw){const a=alloc(),T=span(),c=kind==='krise'?[1,Math.ce
 function after(w){const at=w.p[w.c],v=(x,t)=>total(each(k=>x[k]*Math.exp(grow(k)*t)))/deval(t);let t=0;while(t<60&&v(at,t)<w.sum[w.c-1])t+=.25;return{t,sold:v({...at,eq:0,ge:at.ge+at.eq},S.T-w.c)}}
 
 /* ---------- Zeitreise ---------- */
-function path(sold){let v={...alloc()};const o=[v];YEARS.forEach((y,i)=>{v={...v};ORDER.forEach((k,j)=>v[k]*=1+y[2+j]/100);if(!i&&sold){v.ge+=v.eq;v.eq=0}o.push({...v})});return o.map(x=>tidy(x,unit()/10))}
+const LAST=2025,tour=()=>{const Y=YEARS.slice(S.ys-2008);return{Y,n:Y.length,k:Y.findIndex(y=>y[2]<=-4)+1}}; /* k: erstes Verlustjahr, dort kommt die Frage */
+function path(sold){const{Y,k}=tour();let v={...alloc()};const o=[v];Y.forEach((y,i)=>{v={...v};ORDER.forEach((p,j)=>v[p]*=1+y[2+j]/100);if(i===k-1&&sold){v.ge+=v.eq;v.eq=0}o.push({...v})});return o.map(x=>tidy(x,unit()/10))}
+$('t-from').innerHTML=YEARS.slice(0,-1).map(y=>`<option>${y[0]}</option>`).join('');
 
 /* ---------- Bild ---------- */
 let prev={},shown=0,raf,late;
@@ -406,7 +413,7 @@ const point=(box,y,v)=>{const c=box.querySelector('.cur'),p=box.querySelector('.
 /* ---------- Bausteinliste (einmal anlegen, dann nur Werte ändern) ---------- */
 $('pots').innerHTML=ORDER.map(k=>{const p=POT[k];return`<div class="pot" id="pot-${k}" style="--c:var(--${k})"><label class="hit"><input type="checkbox" id="p-${k}"><b>${p.n}</b><strong class="a"></strong><span class="ty">${p.ty}</span><span class="ko"></span></label><details class="fd"><summary>Mehr dazu</summary><p>${p.w}</p>${p.vis?`<p>${p.vis}</p>`:''}<p>Schlechtestes Jahr seit 2008: Aus 10.000${NB}€ wurden ${eur(p.x[1])} (${p.x[0]}).</p>${p.z?`<p>${p.z}</p>`:''}${p.tip?`<p class="tip">${p.tip}</p>`:''}${facts(k)}</details></div>`}).join('');
 
-const STEPS=['fragen','mischung','zukunft','krisen','ergebnis'],GO={mischung:'Weiter: Mischung',zukunft:'Weiter: Zukunft',krisen:'Weiter: Krisen',ergebnis:'Weiter: Ergebnis'};
+const STEPS=['fragen','mischung','zukunft','krisen','zeitreise','ergebnis'],GO={mischung:'Weiter: Mischung',zukunft:'Weiter: Zukunft',krisen:'Weiter: Krisen',zeitreise:'Weiter: Zeitreise',ergebnis:'Weiter: Ergebnis'};
 const press=(box,v)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(v)))};
 let play=0;const halt=()=>{clearInterval(play);play=0};
 
@@ -486,18 +493,18 @@ function render(){
   $('kost').textContent=`Kosten zusammen: ${eur(ORDER.reduce((s,k)=>s+cost(k,a[k]),0))} im Jahr`}
 
  if(step==='zukunft'&&!gate)Object.assign(view,zukunft());
- if(step==='krisen'&&!gate){if(!['krise','zufall','reise'].includes(S.story)||(S.story==='zufall'&&S.draw===null))S.story='krise';if(S.story!=='reise')S.trip=null;else S.trip??={y:0,sold:null};const T=S.trip;press($('story'),S.story);$('zu').hidden=!!T;$('cr-trip').hidden=!T;
-  if(!T)Object.assign(view,krisen(L));
-  else{const keep=path(false),p=T.sold?path(true):keep,y=T.y,base=T.sold?p[1]:p[0],now=y===1&&T.sold===null?keep[1]:p[y],mx=Math.max(...p.flatMap(o=>Object.values(o))),v=total(now),was=total(y?p[y-1]:p[0]),ask=y===1&&T.sold===null&&a.eq>0,end=y===18,sum=p.map(total);
-   Object.assign(view,{name:'trip',start:base,now,max:mx,label:y?`Ende ${YEARS[y-1][0]}`:'Anfang 2008',diff:y>0,leg:y?'Gestrichelt: verloren.':'',fly:y===1&&T.sold===null&&fly});
-   $('t-t').innerHTML=y?`<b>${YEARS[y-1][0]}:</b> ${YEARS[y-1][1]}`:'<b>Anfang 2008:</b> Das Geld ist angelegt. Was jetzt kommt, weiß noch niemand.';const d=v-was;$('t-d').textContent=y?`In diesem Jahr: ${d?sgn(d):'unverändert'}`:'';$('t-d').className=d<0?'neg':'pos';
-   const lo=Math.min(...sum),hi=Math.max(...sum),pad=(hi-lo)*.06;$('t-pic').hidden=!y;plot($('t-way'),{sum:sum.slice(0,y+1),T:18,lo:lo-pad,hi:hi+pad,H:130});point($('t-way'),y,sum[y]);
+ if(step==='krisen'&&!gate){if(S.story!=='zufall'||S.draw===null)S.story='krise';press($('story'),S.story);Object.assign(view,krisen(L))}
+ if(step==='zeitreise'&&!gate){const T=S.trip??={y:0,sold:null},{Y,n,k}=tour();$('t-from').value=S.ys;$('t-s').textContent=S.ys;
+  {const keep=path(false),p=T.sold?path(true):keep,y=T.y,base=T.sold&&y>=k?p[k]:p[0],now=p[y],mx=Math.max(...p.flatMap(o=>Object.values(o))),v=total(now),was=total(y?p[y-1]:p[0]),ask=y===k&&y>0&&T.sold===null&&a.eq>0,end=y===n,sum=p.map(total);
+   Object.assign(view,{name:'trip',start:base,now,max:mx,label:y?`Ende ${Y[y-1][0]}`:`Anfang ${S.ys}`,diff:y>0,leg:y?'Gestrichelt: verloren.':'',fly:y===k&&T.sold===null&&fly});
+   $('t-t').innerHTML=y?`<b>${Y[y-1][0]}:</b> ${Y[y-1][1]}`:`<b>Anfang ${S.ys}:</b> Das Geld ist angelegt. Was jetzt kommt, weiß noch niemand.`;const d=v-was;$('t-d').textContent=y?`In diesem Jahr: ${d?sgn(d):'unverändert'}`:'';$('t-d').className=d<0?'neg':'pos';
+   const lo=Math.min(...sum),hi=Math.max(...sum),pad=(hi-lo)*.06;$('t-pic').hidden=!y;plot($('t-way'),{sum:sum.slice(0,y+1),T:n,lo:lo-pad,hi:hi+pad,H:130});point($('t-way'),y,sum[y]);
    $('t-ask').hidden=!ask;$('t-again').hidden=!end;$('t-ctl').hidden=ask||end;$('t-play').textContent=play?'Anhalten':'Durchlaufen lassen';
-   const low=Math.min(...sum),e=sum[18],k=total(keep[18]);
-   $('t-end').textContent=!end?(T.sold&&y===1?'Verkauft. Das Geld aus den Aktien liegt jetzt im Geldmarkt.':T.sold===false&&y===1?'Behalten. Ob das gut geht, zeigt sich erst mit der Zeit.':''):
-    !a.eq?`Eine ruhige Fahrt: ${eur(e)} nach 18 Jahren. Mit Aktien wäre es deutlich mehr geworden, aber mit Crash.`:
-    T.sold?`Mit Verkauf sind es ${eur(e)}. Mit Behalten wären es ${eur(k)}. Das konnte 2008 aber niemand wissen.`:
-    `Aus ${eur(S.total)} wurden ${eur(e)}. Zwischendurch waren es nur ${eur(low)}. Garantiert ist so eine Erholung nicht: Wer Ende 2000 nur Aktien kaufte, war zwölf Jahre später gerade 5 % im Plus.`}}
+   const low=Math.min(...sum),e=sum[n],kp=total(keep[n]);
+   $('t-end').textContent=!end?(T.sold&&y===k?'Verkauft. Das Geld aus den Aktien liegt jetzt im Geldmarkt.':T.sold===false&&y===k?'Behalten. Ob das gut geht, zeigt sich erst mit der Zeit.':''):
+    T.sold?`Mit Verkauf sind es ${eur(e)}. Mit Behalten wären es ${eur(kp)}. Das konnte ${Y[k-1][0]} aber niemand wissen.`:
+    !a.eq&&low>=S.total?`Eine ruhige Fahrt: ${eur(e)} nach ${n} Jahren.${S.ys===2008?' Mit Aktien wäre es deutlich mehr geworden, aber mit Crash.':''}`:
+    `Aus ${eur(S.total)} wurden ${eur(e)}. `+(low<S.total?`Zwischendurch waren es nur ${eur(low)}. `:'')+(a.eq?`Garantiert ist ${low<S.total?'so eine Erholung':'das'} nicht: Wer Ende 2000 nur Aktien kaufte, war zwölf Jahre später gerade 5${NB}% im Plus.`:'')}}
 
  if(step==='ergebnis'&&!gate){const c=[],ok=done(),F=fit(),X=cur(),low=CAPS().filter(x=>x[1]===F).map(x=>x[0]);
   if(!ok)c.push(['o','?','Die fünf Fragen sind noch nicht alle beantwortet.','Fragen beantworten','fragen']);
@@ -542,11 +549,12 @@ $('c-no').onclick=()=>move(cur()-1,'Jetzt vorsichtiger');$('c-more').onclick=()=
 $('c-yes').onclick=()=>{S.acc=loss();msg.crash=`Gut, dabei bleibt es: ${mixName()}.`;render()};
 const trip=t=>{S.trip=t;render()};
 $('t-again').onclick=()=>{halt();trip({y:0,sold:null})};
-const fwd=()=>{const t=S.trip;if(!t||t.y>=18||(t.y===1&&t.sold===null&&alloc().eq>0)){halt();return render()}fly=t.y===0;t.y++;if(t.y===18||(t.y===1&&alloc().eq>0))halt();render()};
+const fwd=()=>{const t=S.trip;const{n,k}=tour();if(!t||t.y>=n||(t.y&&t.y===k&&t.sold===null&&alloc().eq>0)){halt();return render()}t.y++;fly=t.y===k;if(t.y===n||(t.y===k&&alloc().eq>0))halt();render()};
+$('t-from').onchange=()=>{halt();S.ys=+$('t-from').value;trip({y:0,sold:null})};
 $('t-next').onclick=()=>{halt();fwd()};$('t-play').onclick=()=>{if(play){halt();return render()}play=setInterval(fwd,1300);fwd()};
 $('t-keep').onclick=()=>{S.trip.sold=false;render()};$('t-sell').onclick=()=>{S.trip.sold=true;render()};
 $('yrs').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){stop();S.T=+v;S.y=null;render()}};for(const i of document.querySelectorAll('.infl'))i.onchange=()=>{stop();S.infl=i.checked;render()};
-$('story').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;msg.crash='';halt();S.trip=null;if(v==='zufall')return draw();stop();S.story=v;S.y=null;fly=v==='krise';render()};
+$('story').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;msg.crash='';if(v==='zufall')return draw();stop();S.story=v;S.y=null;fly=v==='krise';render()};
 $('wann').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){stop();S.when=+v;S.y=null;msg.crash='';fly=true;render()}};
 const goTo=y=>{const was=roll;S.slid=true;$('tip').hidden=true;stop();S.y=y;if(was)render();else paint(look(true))};
 for(const[w,y]of[['way','yr'],['k-way','k-yr']]){$(y).oninput=()=>goTo(+$(y).value);
@@ -564,7 +572,7 @@ const route=()=>{let h=location.hash.slice(1);const jump=h==='crash'||h==='norma
  if(jump){S.y=null;if(h==='crash'){S.story='krise';S.kr='crash';S.when=0;h='krisen'}else h='zukunft'}
  const nx=STEPS.includes(h)?h:'fragen',ch=nx!==step;if(ch){step=nx;S.trip=null;msg={};S.y=null}if(ch||jump){fly=step==='krisen'&&S.story==='krise';scrollTo(0,0)}render()};
 addEventListener('hashchange',route);
-const start=d=>{let o=d;if(!o||o.v!==3)try{o=JSON.parse(localStorage.getItem('risiko-3'))}catch{}if(o&&o.v===3)S={...FRESH(),...o,on:{...FRESH().on,...o.on},trip:null};
+const start=d=>{let o=d;if(!o||o.v!==3)try{o=JSON.parse(localStorage.getItem('risiko-3'))}catch{}if(o&&o.v===3)S={...FRESH(),...o,on:{...FRESH().on,...o.on},trip:null,ys:2008};
  S.edit=true;if(location.hash)try{history.replaceState(null,'','#fragen')}catch{location.hash='fragen'}route()}; /* Beim Öffnen kommt immer zuerst der Betrag */
 const h=window.claude?.hot;if(h?.ready)h.ready(start);else start(h?.data);
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('piles').clientWidth;if(Math.abs(w-lastW)>1){lastW=w;render()}});ro.observe($('piles'));
