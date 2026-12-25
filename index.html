@@ -31,11 +31,12 @@ body:not([data-step=fragen]) h1{font-size:clamp(18px,3.2vw,32px)}
 #nav{display:flex;gap:3px;margin-top:10px}
 #nav a{flex:1 1 auto;padding-inline:1px;min-height:46px;display:grid;place-items:center;text-decoration:none;font-size:clamp(13.5px,2.2vw,18px);border-bottom:4px solid var(--line);color:var(--mut)}
 @media (max-width:480px){#nav a{font-family:Arial,sans-serif;font-size:13px}}/* sechs Reiter in einer Zeile */
-#nav a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
+#nav a.opt{border-bottom-style:dotted}
+#nav a[aria-current],#nav a.opt[aria-current]{border-bottom-style:solid;border-color:var(--ink);color:var(--ink);font-weight:800}
 </style>
 <header class="wrap">
 <h1>Wie viel Risiko passt zu mir?</h1>
-<nav id="nav" aria-label="Schritte"><a href="#fragen">Fragen</a><a href="#mischung">Mischung</a><a href="#zukunft">Zukunft</a><a href="#krisen">Krisen</a><a href="#zeitreise">Zeitreise</a><a href="#ergebnis">Ergebnis</a></nav>
+<nav id="nav" aria-label="Schritte"><a href="#fragen">Fragen</a><a href="#mischung">Mischung</a><a href="#zukunft">Zukunft</a><a href="#ergebnis">Ergebnis</a><a class="opt" href="#krisen">Krisen</a><a class="opt" href="#zeitreise">Zeitreise</a></nav>
 </header>
 
 <style>
@@ -139,6 +140,7 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 .seg.sm button{min-height:48px;font-size:16px}
 .sw{display:grid;grid-template-columns:repeat(2,1fr);padding:4px;border-radius:12px;background:var(--bg)}.sw button{min-height:48px;padding:4px;border:0;border-radius:9px;background:none;color:var(--mut);font-size:17px}.sw button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px #0004}
 .yn{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.yn button{min-height:52px;padding:6px 4px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:600;font-size:17px;line-height:1.2}.yn button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.opts{display:grid;gap:8px}.opts .ans a.btn{display:grid;border:2px solid var(--ink)}
 .rows{border-bottom:1.5px solid var(--line)}.rows .ln{padding-block:9px}.cap{font-size:16px;line-height:1.25}
 /* Der Weg: eine Linie durch die Jahre. Fläche über dem Startbetrag = Gewinn, darunter = Verlust */
 .way{position:relative;overflow:hidden}#way,#k-way{cursor:pointer}
@@ -169,6 +171,7 @@ body[data-view=leer] .stage{display:none}body[data-view=leer] main{display:block
 <div><div class="way" id="way"></div><input type="range" class="yr" id="yr" min="0" step="1" aria-label="Jahr im Bild"><p class="ends"><span>heute</span><span>gestrichelt: Startbetrag</span><span id="e-t">in 25 Jahren</span></p><p class="cap" id="tip" style="margin-top:8px">Den Regler schieben, um Jahr für Jahr zu sehen.</p></div>
 <p id="n-t" aria-live="polite"></p>
 <label class="ck"><input type="checkbox" class="infl"><span>Preissteigerung abziehen</span></label>
+<div class="opts"><p class="cap">Wer mag, probiert noch aus:</p><div class="ans two"><a class="btn" href="#krisen">Krisen</a><a class="btn" href="#zeitreise">Zeitreise</a></div></div>
 </div>
 
 <div class="step" id="s-krisen" hidden>
@@ -412,7 +415,7 @@ const point=(box,y,v)=>{const c=box.querySelector('.cur'),p=box.querySelector('.
 /* ---------- Bausteinliste (einmal anlegen, dann nur Werte ändern) ---------- */
 $('pots').innerHTML=ORDER.map(k=>{const p=POT[k];return`<div class="pot" id="pot-${k}" style="--c:var(--${k})"><label class="hit"><input type="checkbox" id="p-${k}"><b>${p.n}</b><strong class="a"></strong><span class="ty">${p.ty}</span><span class="ko"></span></label><details class="fd"><summary>Mehr dazu</summary><p>${p.w}</p>${p.vis?`<p>${p.vis}</p>`:''}<p>Schlechtestes Jahr seit 2008: Aus 10.000${NB}€ wurden ${eur(p.x[1])} (${p.x[0]}).</p>${p.z?`<p>${p.z}</p>`:''}${p.tip?`<p class="tip">${p.tip}</p>`:''}${facts(k)}</details></div>`}).join('');
 
-const STEPS=['fragen','mischung','zukunft','krisen','zeitreise','ergebnis'],GO={mischung:'Weiter: Mischung',zukunft:'Weiter: Zukunft',krisen:'Weiter: Krisen',zeitreise:'Weiter: Zeitreise',ergebnis:'Weiter: Ergebnis'};
+const STEPS=['fragen','mischung','zukunft','ergebnis','krisen','zeitreise'],MAIN=4 /* danach: freiwillige Reiter */,GO={mischung:'Weiter: Mischung',zukunft:'Weiter: Zukunft',ergebnis:'Weiter: Ergebnis'};
 const press=(box,v)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(v)))};
 let play=0;const halt=()=>{clearInterval(play);play=0};
 
@@ -508,7 +511,6 @@ function render(){
   if(!ok)c.push(['o','?','Die fünf Fragen sind noch nicht alle beantwortet.','Fragen beantworten','fragen']);
   else{for(const[n,v]of CAPS())c.push([v<X?'w':'',v<X?'!':'✓',`<b>${n}:</b> ${v===3?'lässt jede Mischung zu':v?'höchstens '+NAME[v]:'keine Aktien'}`]);if(X>F)c.push(['w','!','Die gewählte Mischung hat mehr Risiko, als die Antworten hergeben.','Zur passenden Mischung','fit']);else if(X<F)c.push(['','i',`Es ginge auch ${NAME[F]}. Vorsichtiger ist in Ordnung.`])}
   if(a.ge)c.push(S.res&&a.ge<S.res?['w','!',`Nur ${eur(a.ge)} sind griffbereit.`]:['','✓',`${eur(a.ge)} sind jederzeit griffbereit.`]);else c.push([S.res?'w':'o',S.res?'!':'i','Im Depot ist nichts für spontane Ausgaben da.','Geldmarkt anwählen','ge']);
-  if(L&&!(S.acc!==null&&L<=S.acc))c.push(['o','?','Halte ich so einen Crash aus?','Ausprobieren','crash']);
   $('e-h').textContent=(c.every(x=>!x[0])?'Dazu passt: ':'Bisher gewählt: ')+mixName();
   $('e-w').textContent=!ok?'':X===F?why():'';$('e-w').hidden=!$('e-w').textContent;
   const li=x=>`<div class="chk ${x[0]}"><i aria-hidden="true">${x[1]}</i><p>${x[2]}</p>${x[3]?`<button type="button" class="btn" data-do="${x[4]}">${x[3]}</button>`:''}</div>`;$('e-chk').innerHTML=c.filter(x=>x[0]).map(li).join('');$('e-ok').innerHTML=c.filter(x=>!x[0]).map(li).join('');
@@ -519,7 +521,7 @@ function render(){
   const buy=ORDER.filter(k=>a[k]>0).map(k=>`<div class="buy"><b>${POT[k].n}</b><strong class="a">${eur(a[k])}</strong><span>${POT[k].ty.split(',')[0]}, Kosten: ${eur(cost(k,a[k]))} im Jahr (${pct(POT[k].t)})${POT[k].kx||''}</span><span>ISIN <code>${POT[k].i}</code></span><details class="fd"><summary>Mehr dazu</summary>${POT[k].tip?`<p class="tip">${POT[k].tip}${a[k]>1e5?` Hier sind es mehr als 100.000${NB}€.`:''}</p>`:''}${facts(k,Math.round(a[k]/S.total*100)+NB+'% des Geldes')}</details></div>`).join('');if(buy!==lastBuy)$('e-buy').innerHTML=lastBuy=buy;
   $('e-sum').textContent=`Kosten zusammen: ${eur(ORDER.reduce((s,k)=>s+cost(k,a[k]),0))} im Jahr`;$('copy-fb').textContent=msg.copy||''}
 
- const i=STEPS.indexOf(step),nx=STEPS[i+1];$('ft').innerHTML=(nx&&!gate&&S.set&&!(step==='fragen'&&(ask0||!done()||S.q<5))?`<a class="btn go" href="#${nx}">${GO[nx]}</a>`:step==='ergebnis'&&!gate?'<button type="button" class="btn" data-do="reset">Von vorn beginnen</button>':'')+(i?`<a class="btn back" href="#${STEPS[i-1]}">Zurück</a>`:'');
+ const i=STEPS.indexOf(step),nx=i>=MAIN?'ergebnis':STEPS.slice(0,MAIN)[i+1],bk=i>=MAIN?'zukunft':STEPS[i-1];$('ft').innerHTML=(nx&&!gate&&S.set&&!(step==='fragen'&&(ask0||!done()||S.q<5))?`<a class="btn go" href="#${nx}">${GO[nx]}</a>`:step==='ergebnis'&&!gate?'<button type="button" class="btn" data-do="reset">Von vorn beginnen</button>':'')+(i?`<a class="btn back" href="#${bk}">Zurück</a>`:'');
  if(S.total&&!(step==='fragen'&&S.edit)){document.body.dataset.view=view.name;paint(view)}else document.body.dataset.view='leer';fly=false;
  try{localStorage.setItem('risiko-3',JSON.stringify({...S,trip:null}))}catch{}try{window.claude?.hot?.snapshot?.(()=>S)}catch{}}
 
