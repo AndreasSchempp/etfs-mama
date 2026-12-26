@@ -25,12 +25,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--c);border:4px solid var(--card);box-shadow:0 0 0 2px var(--c)}
 svg{display:block;width:100%;margin-top:8px}svg path{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .ends{display:flex;justify-content:space-between;font-size:15px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:8px 0 8px 6px;text-align:right;border-bottom:1.5px solid var(--line);white-space:nowrap;font-size:clamp(14px,4.3vw,19px)}table.big td{font-size:clamp(12px,3.6vw,18px)}th:first-child{padding-left:0}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:clamp(13px,3.8vw,15px)}td{font-weight:800}tbody th{font-weight:600;white-space:normal;line-height:1.2;font-size:clamp(14px,4vw,18px)}tbody th::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:7px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:8px 0 8px 6px;text-align:right;border-bottom:1.5px solid var(--line);white-space:nowrap;font-size:clamp(14px,3.9vw,19px)}table.big td{font-size:clamp(12px,3.6vw,18px)}th:first-child{padding-left:0}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:clamp(13px,3.8vw,15px)}td{font-weight:800}tbody th{font-weight:600;white-space:normal;line-height:1.2;font-size:clamp(14px,4vw,18px)}tbody th::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:7px}
 .neg{color:var(--minus)}.pos{color:var(--plus)}
 details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--plus);text-decoration:underline;text-underline-offset:4px}details p{margin-bottom:12px;font-size:17px;overflow-wrap:anywhere}a{color:inherit}
 </style></head><body><div class="wrap">
 <h1>Was wird aus dem Geld?</h1>
-<label class="amt">Betrag <input id="amt" inputmode="numeric" autocomplete="off" value="50.000" aria-describedby="err"> €</label>
+<label class="amt">Betrag <input id="amt" inputmode="numeric" autocomplete="off" value="300.000" aria-describedby="err"> €</label>
 <p id="err" class="neg" role="alert" hidden style="margin-bottom:12px">Bitte mindestens 1.000 € eingeben.</p>
 <main>
 <section class="box" aria-label="Aufteilung">
@@ -68,7 +68,7 @@ function sim(){if(SIM)return SIM;let s=20261224;
    for(let j=0;j<6;j++){const z=j===0?q:j===2||j===5?g():R7*F+R3*g(),r=j===1||j===2?zi*y:0;ca[j]+=dr[j]+vo[j]*z+ju[j][a];cb[j]+=dr[j]-vo[j]*z+ju[j][b];gr[j][A+y]=Math.exp(ca[j]+r);gr[j][B+y]=Math.exp(cb[j]-r)}}}
  return SIM={gr,C}}
 
-const YS=[0,1,2,3,4,5,6,7,8,9,10],mix={eq:50,ku:30,ge:20};let sum=50000,base={...mix},act='',wait=0;
+const YS=[0,1,2,3,4,5,6,7,8,9,10],mix={eq:50,ku:30,ge:20};let sum=300000,base={...mix},act='',wait=0;
 /* je Jahr: sehr schlecht (0,5 %), normal, sehr gut (99,5 %), jeweils als Vielfaches des Betrags */
 function runs(){const {gr}=sim(),v=new Float64Array(N),w=K3.map(k=>mix[k]/100);return YS.map(y=>{if(!y)return[1,1,1];for(let i=0;i<N;i++)v[i]=w[0]*gr[0][i*STEP+y]+w[1]*gr[1][i*STEP+y]+w[2]*gr[2][i*STEP+y];v.sort();return[v[Math.round((N-1)*.005)],K3.reduce((s,k,j)=>s+w[j]*Math.exp(grow(k)*y),0),v[Math.round((N-1)*.995)]]})}
 function draw(){const q=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50].find(u=>sum/u>=50)||10,near=x=>Math.round(x/q)*q;
