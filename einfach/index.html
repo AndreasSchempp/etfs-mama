@@ -17,7 +17,7 @@ button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--p
 .amt input{width:8.2em;min-height:52px;padding:4px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:800;font-size:24px;text-align:right}
 .box{background:var(--card);border-radius:14px;padding:16px}
 main{display:grid;gap:12px}@media(min-width:860px){main{grid-template-columns:5fr 7fr;align-items:start}}
-.pot+.pot{margin-top:8px}.pot p{margin-top:-4px;font-size:clamp(13.5px,3.8vw,15px)!important}.pot label{display:flex;justify-content:space-between;gap:8px;font-size:19px}.pot p,.cap{font-size:15px;color:var(--mut)}
+.pot+.pot{margin-top:8px}.pot p{margin-top:-4px;font-size:clamp(13.5px,3.8vw,15px)!important}.pot label>b{line-height:1.2}.pot label>span{white-space:nowrap;flex:none}.pot label{align-items:last baseline;display:flex;justify-content:space-between;gap:8px;font-size:19px}.pot p,.cap{font-size:15px;color:var(--mut)}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--w),var(--line) var(--w))}
 input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--w),var(--line) var(--w))}
@@ -36,7 +36,7 @@ details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;alig
 <section class="box" aria-label="Aufteilung">
 <div class="pot" style="--c:var(--eq)"><label for="r-eq"><b>Aktien</b><span><b id="p-eq"></b> <span id="e-eq"></span></span></label><input type="range" id="r-eq" min="0" max="100" step="5"><p>Aktien-ETF, schwankt stark, Kosten 0,07 %</p></div>
 <div class="pot" style="--c:var(--ku)"><label for="r-ku"><b>Anleihen</b><span><b id="p-ku"></b> <span id="e-ku"></span></span></label><input type="range" id="r-ku" min="0" max="100" step="5"><p>Anleihen-ETF, schwankt wenig, Kosten 0,10 %</p></div>
-<div class="pot" style="--c:var(--ge)"><label for="r-ge"><b>Geldmarkt</b><span><b id="p-ge"></b> <span id="e-ge"></span></span></label><input type="range" id="r-ge" min="0" max="100" step="5"><p>Geldmarkt-ETF, schwankt kaum, Kosten 0,10 %</p></div>
+<div class="pot" style="--c:var(--ge)"><label for="r-ge"><b>Tagesgeld / Geldmarkt</b><span><b id="p-ge"></b> <span id="e-ge"></span></span></label><input type="range" id="r-ge" min="0" max="100" step="5"><p>Eins von beiden: Tagesgeld (keine Kosten) oder Geldmarkt-ETF (Kosten 0,10 %), schwankt kaum</p></div>
 
 </section>
 <section class="box" aria-label="Zukunft">
@@ -46,8 +46,8 @@ details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;alig
 </section>
 </main>
 <details><summary>Welche ETFs sind das, und wie wird gerechnet?</summary>
-<p><b>Aktien</b><br>Aktien-ETF: Amundi Prime All Country World UCITS ETF Acc<br>ISIN IE0003XJA0J9</p><p><b>Anleihen</b><br>Anleihen-ETF: iShares € Govt Bond 1-3yr UCITS ETF EUR (Acc)<br>ISIN IE00B3VTMJ91</p><p><b>Geldmarkt</b><br>Geldmarkt-ETF: Xtrackers II EUR Overnight Rate Swap UCITS ETF 1C<br>ISIN LU0290358497</p>
-<p>„Normal“ heißt: jedes Jahr läuft durchschnittlich. Angenommen sind vor Kosten 6 % im Jahr für Aktien, 3,3 % für Anleihen und 2,6 % für den Geldmarkt. „Sehr gut“ und „Sehr schlecht“ kommen aus 10.000 ausgelosten Verläufen, in denen auch Krisen vorkommen. Im Bild ist eine Verdopplung genauso hoch wie eine Halbierung tief. Kosten der ETFs sind abgezogen, Steuern und Preissteigerung nicht.</p>
+<p><b>Aktien</b><br>Aktien-ETF: Amundi Prime All Country World UCITS ETF Acc<br>ISIN IE0003XJA0J9</p><p><b>Anleihen</b><br>Anleihen-ETF: iShares € Govt Bond 1-3yr UCITS ETF EUR (Acc)<br>ISIN IE00B3VTMJ91</p><p><b>Tagesgeld / Geldmarkt</b><br>Eins von beiden reicht, die Aufgabe ist dieselbe.<br>Tagesgeld: keine Kursschwankung, Bankguthaben bis 100.000 € pro Bank gesetzlich gesichert. Der Zins kann sich jederzeit ändern.<br>Oder Geldmarkt-ETF: Xtrackers II EUR Overnight Rate Swap UCITS ETF 1C<br>ISIN LU0290358497</p>
+<p>„Normal“ heißt: jedes Jahr läuft durchschnittlich. Angenommen sind vor Kosten 6 % im Jahr für Aktien, 3,3 % für Anleihen und 2,6 % für Tagesgeld oder Geldmarkt-ETF. „Sehr gut“ und „Sehr schlecht“ kommen aus 10.000 ausgelosten Verläufen, in denen auch Krisen vorkommen. Im Bild ist eine Verdopplung genauso hoch wie eine Halbierung tief. Kosten der ETFs sind abgezogen, Steuern und Preissteigerung nicht.</p>
 <p><a href="https://andreasschempp.github.io/etfs-mama/">Zur ausführlichen Version</a></p></details>
 <p class="cap" style="padding-block:8px 24px">Annahmen, keine Vorhersage und keine Anlageberatung. ETFs können an Wert verlieren.</p>
 </div>
@@ -68,7 +68,7 @@ function sim(){if(SIM)return SIM;let s=20261224;
    for(let j=0;j<6;j++){const z=j===0?q:j===2||j===5?g():R7*F+R3*g(),r=j===1||j===2?zi*y:0;ca[j]+=dr[j]+vo[j]*z+ju[j][a];cb[j]+=dr[j]-vo[j]*z+ju[j][b];gr[j][A+y]=Math.exp(ca[j]+r);gr[j][B+y]=Math.exp(cb[j]-r)}}}
  return SIM={gr,C}}
 
-const YS=[0,1,2,3,4,5,6,7,8,9,10],mix={eq:50,ku:30,ge:20};let sum=300000,base={...mix},act='',wait=0;
+const YS=[0,1,2,3,4,5,6,7,8,9,10],mix={eq:30,ku:40,ge:30};let sum=300000,base={...mix},act='',wait=0;
 /* je Jahr: sehr schlecht (0,5 %), normal, sehr gut (99,5 %), jeweils als Vielfaches des Betrags */
 function runs(){const {gr}=sim(),v=new Float64Array(N),w=K3.map(k=>mix[k]/100);return YS.map(y=>{if(!y)return[1,1,1];for(let i=0;i<N;i++)v[i]=w[0]*gr[0][i*STEP+y]+w[1]*gr[1][i*STEP+y]+w[2]*gr[2][i*STEP+y];v.sort();return[v[Math.round((N-1)*.005)],K3.reduce((s,k,j)=>s+w[j]*Math.exp(grow(k)*y),0),v[Math.round((N-1)*.995)]]})}
 function draw(){const q=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50].find(u=>sum/u>=50)||10,near=x=>Math.round(x/q)*q;
