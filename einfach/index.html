@@ -27,7 +27,6 @@ svg{display:block;width:100%;margin-top:8px}svg path{fill:none;stroke-width:4;st
 .ends{display:flex;justify-content:space-between;font-size:15px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:8px 0 8px 6px;text-align:right;border-bottom:1.5px solid var(--line);white-space:nowrap;font-size:clamp(14px,4.3vw,19px)}table.big td{font-size:clamp(12px,3.6vw,18px)}th:first-child{padding-left:0}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:clamp(13px,3.8vw,15px)}td{font-weight:800}tbody th{font-weight:600}tbody th::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:7px}
 .neg{color:var(--minus)}.pos{color:var(--plus)}
-.crash{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg)}
 details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--plus);text-decoration:underline;text-underline-offset:4px}details p{margin-bottom:12px;font-size:17px;overflow-wrap:anywhere}a{color:inherit}
 </style></head><body><div class="wrap">
 <h1>Was wird aus dem Geld?</h1>
@@ -44,7 +43,6 @@ details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;alig
 <div id="pic" aria-hidden="true"></div><p class="ends"><span>heute</span><span>gestrichelt: Betrag heute</span><span>in 20 Jahren</span></p>
 <table><thead><tr><th>Nach</th><th>5 Jahren</th><th>10 Jahren</th><th>20 Jahren</th></tr></thead><tbody id="tab"></tbody></table>
 <p class="cap" style="margin-top:8px">Beträge in €. „Gut“ und „Schlecht“ sind Extreme: 99 von 100 möglichen Verläufen liegen dazwischen.</p>
-<p class="crash" id="crash" aria-live="polite"></p>
 </section>
 </main>
 <details><summary>Welche ETFs sind das, und wie wird gerechnet?</summary>
@@ -79,7 +77,7 @@ function draw(){const q=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50]
   line=j=>R.map((r,i)=>(i?'L':'M')+x(YS[i]).toFixed(1)+' '+Y(r[j]).toFixed(1)).join('');
  $('pic').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}"><path d="${line(2)}${R.map((r,i)=>[YS[i],r[0]]).reverse().map(p=>'L'+x(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}Z" style="fill:var(--line);opacity:.35"/><path d="M0 ${Y(1)}H${W}" style="stroke:var(--mut);stroke-width:2;stroke-dasharray:7 6"/><path d="${line(2)}" style="stroke:var(--plus)"/><path d="${line(0)}" style="stroke:var(--minus)"/><path d="${line(1)}" style="stroke:var(--ink)"/></svg>`;
  $('tab').innerHTML=[['Gut',2,'plus'],['Normal',1,'ink'],['Schlecht',0,'minus']].map(([n,j,c])=>`<tr><th scope="row" style="--k:var(--${c})">${n}</th>${[5,10,20].map(y=>{const v=near(R[YS.indexOf(y)][j]*sum);return`<td class="${v<sum?'neg':j===2?'pos':''}">${eur(v).slice(0,-2)}</td>`}).join('')}</tr>`).join('');
- $('tab').parentNode.className=R[8][2]*sum>=1e6?'big':'';const l=Math.round(sum*mix.eq/200/(q/2))*q/2;$('crash').innerHTML=l?`<b>Wenn Aktien sich gleich nach dem Kauf halbieren:</b> <b class="neg">−${eur(l)}</b>, es bleiben ${eur(sum-l)}.`:'<b>Ohne Aktien</b> trifft ein Börsencrash dieses Geld kaum.'}
+ $('tab').parentNode.className=R[8][2]*sum>=1e6?'big':'';}
 const later=()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;draw()})};
 for(const k of K3){const r=$('r-'+k);r.onpointerdown=()=>{act=''};
  r.oninput=()=>{if(act!==k){act=k;base={...mix}}const v=+r.value,[a,b]=K3.filter(x=>x!==k),t=base[a]+base[b],rest=100-v;mix[k]=v;mix[a]=Math.round(rest*(t?base[a]/t:.5)/5)*5;mix[b]=rest-mix[a];later()}}
