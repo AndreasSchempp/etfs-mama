@@ -40,8 +40,8 @@ details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;alig
 
 </section>
 <section class="box" aria-label="Zukunft">
-<div id="pic" aria-hidden="true"></div><p class="ends"><span>heute</span><span>gestrichelt: Betrag heute</span><span>in 20 Jahren</span></p>
-<table><thead><tr><th>Nach</th><th>5 Jahren</th><th>10 Jahren</th><th>20 Jahren</th></tr></thead><tbody id="tab"></tbody></table>
+<div id="pic" aria-hidden="true"></div><p class="ends"><span>heute</span><span>gestrichelt: Betrag heute</span><span>in 10 Jahren</span></p>
+<table><thead><tr><th>Nach</th><th>1 Jahr</th><th>5 Jahren</th><th>10 Jahren</th></tr></thead><tbody id="tab"></tbody></table>
 <p class="cap" style="margin-top:8px">Beträge in €. „Gut“ und „Schlecht“ sind Extreme: 99 von 100 möglichen Verläufen liegen dazwischen.</p>
 </section>
 </main>
@@ -68,16 +68,16 @@ function sim(){if(SIM)return SIM;let s=20261224;
    for(let j=0;j<6;j++){const z=j===0?q:j===2||j===5?g():R7*F+R3*g(),r=j===1||j===2?zi*y:0;ca[j]+=dr[j]+vo[j]*z+ju[j][a];cb[j]+=dr[j]-vo[j]*z+ju[j][b];gr[j][A+y]=Math.exp(ca[j]+r);gr[j][B+y]=Math.exp(cb[j]-r)}}}
  return SIM={gr,C}}
 
-const YS=[0,1,2,3,5,7,10,15,20],mix={eq:50,ku:30,ge:20};let sum=50000,base={...mix},act='',wait=0;
+const YS=[0,1,2,3,4,5,6,7,8,9,10],mix={eq:50,ku:30,ge:20};let sum=50000,base={...mix},act='',wait=0;
 /* je Jahr: sehr schlecht (0,5 %), normal, sehr gut (99,5 %), jeweils als Vielfaches des Betrags */
 function runs(){const {gr}=sim(),v=new Float64Array(N),w=K3.map(k=>mix[k]/100);return YS.map(y=>{if(!y)return[1,1,1];for(let i=0;i<N;i++)v[i]=w[0]*gr[0][i*STEP+y]+w[1]*gr[1][i*STEP+y]+w[2]*gr[2][i*STEP+y];v.sort();return[v[Math.round((N-1)*.005)],K3.reduce((s,k,j)=>s+w[j]*Math.exp(grow(k)*y),0),v[Math.round((N-1)*.995)]]})}
 function draw(){const q=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50].find(u=>sum/u>=50)||10,near=x=>Math.round(x/q)*q;
  for(const k of K3){$('r-'+k).value=mix[k];$('r-'+k).style.setProperty('--w',`calc(16px + (100% - 32px) * ${mix[k]/100})`);$('r-'+k).setAttribute('aria-valuetext',mix[k]+' Prozent');$('p-'+k).textContent=mix[k]+'\u00a0%';$('e-'+k).textContent=eur(sum*mix[k]/100)}
- const R=runs(),W=Math.max(260,$('pic').clientWidth),H=innerWidth>=860?260:140,lo=Math.log(Math.min(.8,...R.map(r=>r[0]))),hi=Math.log(Math.max(1.6,...R.map(r=>r[2]))),x=y=>4+(W-8)*y/20,Y=v=>6+(H-12)*(1-(Math.log(v)-lo)/(hi-lo)),
+ const R=runs(),W=Math.max(260,$('pic').clientWidth),H=innerWidth>=860?260:140,lo=Math.log(Math.min(.8,...R.map(r=>r[0]))),hi=Math.log(Math.max(1.6,...R.map(r=>r[2]))),x=y=>4+(W-8)*y/10,Y=v=>6+(H-12)*(1-(Math.log(v)-lo)/(hi-lo)),
   line=j=>R.map((r,i)=>(i?'L':'M')+x(YS[i]).toFixed(1)+' '+Y(r[j]).toFixed(1)).join('');
  $('pic').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}"><path d="${line(2)}${R.map((r,i)=>[YS[i],r[0]]).reverse().map(p=>'L'+x(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}Z" style="fill:var(--line);opacity:.35"/><path d="M0 ${Y(1)}H${W}" style="stroke:var(--mut);stroke-width:2;stroke-dasharray:7 6"/><path d="${line(2)}" style="stroke:var(--plus)"/><path d="${line(0)}" style="stroke:var(--minus)"/><path d="${line(1)}" style="stroke:var(--ink)"/></svg>`;
- $('tab').innerHTML=[['Gut',2,'plus'],['Normal',1,'ink'],['Schlecht',0,'minus']].map(([n,j,c])=>`<tr><th scope="row" style="--k:var(--${c})">${n}</th>${[5,10,20].map(y=>{const v=near(R[YS.indexOf(y)][j]*sum);return`<td class="${v<sum?'neg':j===2?'pos':''}">${eur(v).slice(0,-2)}</td>`}).join('')}</tr>`).join('');
- $('tab').parentNode.className=R[8][2]*sum>=1e6?'big':'';}
+ $('tab').innerHTML=[['Gut',2,'plus'],['Normal',1,'ink'],['Schlecht',0,'minus']].map(([n,j,c])=>`<tr><th scope="row" style="--k:var(--${c})">${n}</th>${[1,5,10].map(y=>{const v=near(R[YS.indexOf(y)][j]*sum);return`<td class="${v<sum?'neg':j===2?'pos':''}">${eur(v).slice(0,-2)}</td>`}).join('')}</tr>`).join('');
+ $('tab').parentNode.className=R[10][2]*sum>=1e6?'big':'';}
 const later=()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;draw()})};
 for(const k of K3){const r=$('r-'+k);r.onpointerdown=()=>{act=''};
  r.oninput=()=>{if(act!==k){act=k;base={...mix}}const v=+r.value,[a,b]=K3.filter(x=>x!==k),t=base[a]+base[b],rest=100-v;mix[k]=v;mix[a]=Math.round(rest*(t?base[a]/t:.5)/5)*5;mix[b]=rest-mix[a];later()}}
