@@ -25,7 +25,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--c);border:4px solid var(--card);box-shadow:0 0 0 2px var(--c)}
 svg{display:block;width:100%;margin-top:8px}svg path{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .ends{display:flex;justify-content:space-between;font-size:15px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:8px 0 8px 6px;text-align:right;border-bottom:1.5px solid var(--line);white-space:nowrap;font-size:clamp(14px,4.3vw,19px)}table.big td{font-size:clamp(12px,3.6vw,18px)}th:first-child{padding-left:0}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:clamp(13px,3.8vw,15px)}td{font-weight:800}tbody th{font-weight:600}tbody th::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:7px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:8px 0 8px 6px;text-align:right;border-bottom:1.5px solid var(--line);white-space:nowrap;font-size:clamp(14px,4.3vw,19px)}table.big td{font-size:clamp(12px,3.6vw,18px)}th:first-child{padding-left:0}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:clamp(13px,3.8vw,15px)}td{font-weight:800}tbody th{font-weight:600;white-space:normal;line-height:1.2;font-size:clamp(14px,4vw,18px)}tbody th::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:7px}
 .neg{color:var(--minus)}.pos{color:var(--plus)}
 details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--plus);text-decoration:underline;text-underline-offset:4px}details p{margin-bottom:12px;font-size:17px;overflow-wrap:anywhere}a{color:inherit}
 </style></head><body><div class="wrap">
@@ -42,12 +42,12 @@ details{margin-top:12px}summary{cursor:pointer;min-height:48px;display:flex;alig
 <section class="box" aria-label="Zukunft">
 <div id="pic" aria-hidden="true"></div><p class="ends"><span>heute</span><span>gestrichelt: Betrag heute</span><span>in 10 Jahren</span></p>
 <table><thead><tr><th>Nach</th><th>1 Jahr</th><th>5 Jahren</th><th>10 Jahren</th></tr></thead><tbody id="tab"></tbody></table>
-<p class="cap" style="margin-top:8px">Beträge in €. „Gut“ und „Schlecht“ sind Extreme: 99 von 100 möglichen Verläufen liegen dazwischen.</p>
+<p class="cap" style="margin-top:8px">Beträge in €. „Sehr gut“ und „Sehr schlecht“ sind Extreme: 99 von 100 möglichen Verläufen liegen dazwischen.</p>
 </section>
 </main>
 <details><summary>Welche ETFs sind das, und wie wird gerechnet?</summary>
 <p><b>Aktien</b><br>Aktien-ETF: Amundi Prime All Country World UCITS ETF Acc<br>ISIN IE0003XJA0J9</p><p><b>Anleihen</b><br>Anleihen-ETF: iShares € Govt Bond 1-3yr UCITS ETF EUR (Acc)<br>ISIN IE00B3VTMJ91</p><p><b>Geldmarkt</b><br>Geldmarkt-ETF: Xtrackers II EUR Overnight Rate Swap UCITS ETF 1C<br>ISIN LU0290358497</p>
-<p>„Normal“ heißt: jedes Jahr läuft durchschnittlich. Angenommen sind vor Kosten 6 % im Jahr für Aktien, 3,3 % für Anleihen und 2,6 % für den Geldmarkt. „Gut“ und „Schlecht“ kommen aus 10.000 ausgelosten Verläufen, in denen auch Krisen vorkommen. Im Bild ist eine Verdopplung genauso hoch wie eine Halbierung tief. Kosten der ETFs sind abgezogen, Steuern und Preissteigerung nicht.</p>
+<p>„Normal“ heißt: jedes Jahr läuft durchschnittlich. Angenommen sind vor Kosten 6 % im Jahr für Aktien, 3,3 % für Anleihen und 2,6 % für den Geldmarkt. „Sehr gut“ und „Sehr schlecht“ kommen aus 10.000 ausgelosten Verläufen, in denen auch Krisen vorkommen. Im Bild ist eine Verdopplung genauso hoch wie eine Halbierung tief. Kosten der ETFs sind abgezogen, Steuern und Preissteigerung nicht.</p>
 <p><a href="https://andreasschempp.github.io/etfs-mama/">Zur ausführlichen Version</a></p></details>
 <p class="cap" style="padding-block:8px 24px">Annahmen, keine Vorhersage und keine Anlageberatung. ETFs können an Wert verlieren.</p>
 </div>
@@ -76,7 +76,7 @@ function draw(){const q=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50]
  const R=runs(),W=Math.max(260,$('pic').clientWidth),H=innerWidth>=860?260:140,lo=Math.log(Math.min(.8,...R.map(r=>r[0]))),hi=Math.log(Math.max(1.6,...R.map(r=>r[2]))),x=y=>4+(W-8)*y/10,Y=v=>6+(H-12)*(1-(Math.log(v)-lo)/(hi-lo)),
   line=j=>R.map((r,i)=>(i?'L':'M')+x(YS[i]).toFixed(1)+' '+Y(r[j]).toFixed(1)).join('');
  $('pic').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}"><path d="${line(2)}${R.map((r,i)=>[YS[i],r[0]]).reverse().map(p=>'L'+x(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}Z" style="fill:var(--line);opacity:.35"/><path d="M0 ${Y(1)}H${W}" style="stroke:var(--mut);stroke-width:2;stroke-dasharray:7 6"/><path d="${line(2)}" style="stroke:var(--plus)"/><path d="${line(0)}" style="stroke:var(--minus)"/><path d="${line(1)}" style="stroke:var(--ink)"/></svg>`;
- $('tab').innerHTML=[['Gut',2,'plus'],['Normal',1,'ink'],['Schlecht',0,'minus']].map(([n,j,c])=>`<tr><th scope="row" style="--k:var(--${c})">${n}</th>${[1,5,10].map(y=>{const v=near(R[YS.indexOf(y)][j]*sum);return`<td class="${v<sum?'neg':j===2?'pos':''}">${eur(v).slice(0,-2)}</td>`}).join('')}</tr>`).join('');
+ $('tab').innerHTML=[['Sehr gut',2,'plus'],['Normal',1,'ink'],['Sehr schlecht',0,'minus']].map(([n,j,c])=>`<tr><th scope="row" style="--k:var(--${c})">${n}</th>${[1,5,10].map(y=>{const v=near(R[YS.indexOf(y)][j]*sum);return`<td class="${v<sum?'neg':j===2?'pos':''}">${eur(v).slice(0,-2)}</td>`}).join('')}</tr>`).join('');
  $('tab').parentNode.className=R[10][2]*sum>=1e6?'big':'';}
 const later=()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;draw()})};
 for(const k of K3){const r=$('r-'+k);r.onpointerdown=()=>{act=''};
